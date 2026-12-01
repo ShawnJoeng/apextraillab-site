@@ -63,7 +63,7 @@ export function initBenchmarks(getLanguage){
     if(!force&&(cadViewer||cadLoading))return;
     const version=++cadModelVersion,task=cadTasks[cadTaskIndex],model=cadResults(task)[cadModelIndex],folder=`assets/cad-bench/${task.id}/${model.id}`;cadLoading=true;
     cadViewer?.destroy();cadViewer=null;
-    try{const {mountOrbitViewer}=await import('./orbit-viewer.js');
+    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-mobius');
     if(version!==cadModelVersion)return;
     cadViewer=mountOrbitViewer(document.querySelector('#cad-reference-viewer'),{
       geometryUrl:`${folder}/mesh.json`,poster:`${folder}/poster.png`,
@@ -99,7 +99,7 @@ export function initBenchmarks(getLanguage){
     if(!force&&(pcbViewer||pcbLoading))return;
     const version=++pcbModelVersion,task=pcbTasks[pcbTaskIndex],model=task.scores[pcbScoreIndex];pcbLoading=true;
     pcbViewer?.destroy();pcbViewer=null;
-    try{const {mountOrbitViewer}=await import('./orbit-viewer.js');
+    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-mobius');
     if(version!==pcbModelVersion)return;
     pcbViewer=mountOrbitViewer(document.querySelector('#pcb-reference-viewer'),{
       geometryUrl:model.geometryUrl,poster:model.poster,
@@ -114,7 +114,7 @@ export function initBenchmarks(getLanguage){
     const task=blenderTasks[blenderTaskIndex];
     if(!task.mesh||blenderViewer||blenderLoading)return;blenderLoading=true;
     const version=++blenderModelVersion,model=task.results[blenderModelIndex],folder=blenderFolder(task,model);
-    try{const {mountOrbitViewer}=await import('./orbit-viewer.js');
+    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-mobius');
     if(version!==blenderModelVersion)return;
     blenderViewer=mountOrbitViewer(document.querySelector('#blender-model-viewer'),{
       geometryUrl:`${folder}/mesh.json`,poster:`${folder}/poster.jpg`,

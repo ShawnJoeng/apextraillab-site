@@ -286,3 +286,11 @@
 @media(prefers-reduced-motion:reduce){.media-toggle::before{transition:none}}
 
 .media-toggle>button:disabled{opacity:.38;cursor:not-allowed}
+/* Task chips add a row above every preview; panels grow so the model carousel
+   and the last score stay inside, clear of the following section. */
+@media(min-width:801px){.showcase-panels,.showcase-panel,html[lang=en] .showcase-panels,html[lang=en] .showcase-panel{height:590px;min-height:590px}}
+@media(max-width:800px){.showcase-panels,html[lang=en] .showcase-panels{height:1090px}}
+@media(max-width:360px){.showcase-panels,html[lang=zh-CN] .showcase-panels{height:1080px}}
+/* Viewers fade in over the previous model; the light poster never shows. */
+.showcase-stage .orbit-viewer,.training-media-view .orbit-viewer{background:transparent!important}
+.showcase-stage .orbit-poster{opacity:0}

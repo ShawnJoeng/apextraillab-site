@@ -1,6 +1,6 @@
-import { submitInquiry } from './contact.js?v=20261201-blender-bench';
-import { trainingExamples } from './training-data.js?v=20261201-blender-bench';
-import { initBenchmarks } from './benchmarks.js?v=20261201-blender-bench';
+import { submitInquiry } from './contact.js?v=20261201-mobius';
+import { trainingExamples } from './training-data.js?v=20261201-mobius';
+import { initBenchmarks } from './benchmarks.js?v=20261201-mobius';
 
 let language='en';
 try{language=localStorage.getItem('apextrail-language')==='zh'?'zh':'en';}catch{}
@@ -15,7 +15,7 @@ async function mountTrainingModel(sample,container){
   if(!sample.geometryUrl||!container||trainingViewer||trainingViewerLoading)return;
   const generation=trainingGeneration;trainingViewerLoading=true;
   try{
-    const {mountOrbitViewer}=await import('./orbit-viewer.js');
+    const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-mobius');
     if(generation!==trainingGeneration||getSample()!==sample||!container.isConnected)return;
     trainingViewer=mountOrbitViewer(container,{geometryUrl:sample.geometryUrl,poster:sample.poster,name:sample.name,initialYaw:sample.initialYaw??(sample.domain==='pcb'?-.7:-.65),initialPitch:sample.initialPitch??(sample.domain==='pcb'?.58:.5),initialZoom:sample.initialZoom??(sample.domain==='pcb'?.9:1)},language);
     await trainingViewer.ready;
@@ -174,5 +174,5 @@ async function startDecoration(name,load){
   try{await load();document.documentElement.dataset[name]='ready';}
   catch(error){document.documentElement.dataset[name]='unavailable';console.warn(`ApexTrail ${name}:`,error);}
 }
-void startDecoration('scrollEffect',async()=>{const {initScrollJourney}=await import('./scroll-journey.js');initScrollJourney();});
+void startDecoration('scrollEffect',async()=>{const {initScrollJourney}=await import('./scroll-journey.js?v=20261201-mobius');initScrollJourney();});
 

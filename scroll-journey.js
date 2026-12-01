@@ -22,32 +22,38 @@ function createField(canvas,compact){
     }
     void main(){
       vec3 p=mix(fromPosition,toPosition,blend);
-      float angle=uv.x*6.2831853;
+      vec3 n=normalize(mix(fromNormal,toNormal,blend));
+      float angle=uv.x*6.2831853,w=uv.y*2.-1.;
       // Integer angular waves agree at the reversed Möbius seam.
-      float breath=1.+cover*(.035*sin(time*.72)+.055*sin(angle*3.-time*.94));
+      float breath=1.+cover*(.06*sin(time*.8)+.11*sin(angle*3.-time*1.25));
       p.xy*=breath;
-      p.z+=cover*(.115*sin(angle*2.-time*.68)+.04*cos(angle*4.+time*.83));
+      p.z+=cover*(.26*sin(angle*2.-time*.9)+.08*cos(angle*4.+time*1.1));
+      // The surface normal flips across the seam, so normal waves use half-integer
+      // angular frequency or an odd cross-band factor to stay continuous.
+      p+=n*cover*(.2*sin(angle*1.5-time*1.3)+.17*w*sin(angle*3.-time*1.7));
       p.z+=sin(uv.x*10.+uv.y*5.+time*.24)*.025*(1.-cover);
       if(pass>3.5 && pass<4.5){
-        p*=1.32+uv.y*.12;
-        p.z+=.26*sin(angle+time*.23);
+        p*=1.32+uv.y*.18+.07*sin(angle*3.+time*.7+uv.y*4.);
+        p.z+=.45*sin(angle+time*.31);
       }else if(pass>4.5){
         float spread=1.15+fract(sin(uv.y*31.+uv.x*17.)*413.17)*1.35;
         p*=spread;
-        p.xy+=vec2(sin(time*.25+uv.y*19.),cos(time*.21+uv.x*17.))*.13;
+        p.xy+=vec2(sin(time*.32+uv.y*19.),cos(time*.27+uv.x*17.))*.22;
         p.z+=sin(uv.y*38.+uv.x*21.)*.55;
       }
-      p=rotate(p);vNormal=rotate(normalize(mix(fromNormal,toNormal,blend)));vPosition=p;
+      p=rotate(p);vNormal=rotate(n);vPosition=p;
       float perspective=5./(5.+p.z*.32);
       gl_Position=vec4(p.x*.51*zoom*perspective/aspect+offset.x,p.y*.51*zoom*perspective+offset.y,p.z*.075,1.);
       vScreenX=gl_Position.x;
       gl_PointSize=(2.+3.*pow(.5+.5*sin(uv.x*40.+uv.y*23.),8.))*pixelRatio*perspective;
       if(pass>2.5&&pass<3.5)gl_PointSize*=3.6;
       if(pass>4.5)gl_PointSize=(1.8+3.*pow(.5+.5*sin(uv.x*23.+uv.y*17.+time*.8),4.))*pixelRatio;
-      vDepth=clamp(.72-p.z*.09,.25,1.);vUv=uv;
+      vDepth=clamp(.72-p.z*mix(.09,.2,cover),.2,1.);vUv=uv;
       float d=abs(fract(uv.x-time*mix(.033,.095,cover)-uv.y*.19*(1.-cover))-.5);
       float second=abs(fract(uv.x+time*.062+.17)-.5);
-      vPulse=(pow(max(0.,1.-d*18.),3.)+cover*.55*pow(max(0.,1.-second*26.),3.))*(.8+velocity*.65);
+      // A counter-running highlight sweeps across the band on the cover.
+      float third=abs(fract(uv.x*2.+uv.y*.5-time*.14+.4)-.5);
+      vPulse=(pow(max(0.,1.-d*18.),3.)+cover*(.85*pow(max(0.,1.-second*22.),3.)+.6*pow(max(0.,1.-third*16.),3.)))*(.8+velocity*.65);
     }`;
   const fragment=`
     precision highp float;
@@ -72,7 +78,7 @@ function createField(canvas,compact){
         vec3 material=pearl*diffuse+vec3(1.,.94,.83)*spec*.78+vec3(.91,.65,.44)*rim*.19;
         color=mix(lineColor,material,solid);
         a=mix(.035*strength,1.,solid);
-      }else if(pass<1.5){a=(.37+vPulse*.78)*strength*meshAmount*vDepth*endFade;}
+      }else if(pass<1.5){a=(.37+cover*.2+vPulse*(.78+cover*.4))*strength*meshAmount*vDepth*endFade;}
       else if(pass>3.5&&pass<4.5){
         float arcFade=smoothstep(.04,.16,vUv.x)*(1.-smoothstep(.70,.96,vUv.x));
         a=(.18+vPulse*.55)*cover*strength*arcFade*smoothstep(-.38,.18,vScreenX);
@@ -190,9 +196,9 @@ export function initScrollJourney(){
     offset[0]+=cursor[0]*.025;offset[1]+=cursor[1]*.018;
     const dark=smooth(clamp((target-.25)/.65))*(1-smooth(clamp((target-5.55)/.45))),strength=(staticFrame?.8:1)*mix(.82,1.15,dark)*(1-smooth(clamp((target-5.65)/.35))*.55)*(width<700?.82:1);
     const rotation=[
-      .43+Math.sin(p*.85)*.34+heroWeight*.25*Math.sin(motionTime*.47)+cursor[1]*.09,
-      .74+p*.29+heroWeight*.66*Math.sin(motionTime*.38)+(1.-heroWeight)*Math.sin(motionTime*.09)*.10+cursor[0]*.13,
-      -.42+Math.sin(p*1.2)*.25+heroWeight*.13*Math.sin(motionTime*.31)+cursor[0]*.07
+      .43+Math.sin(p*.85)*.34+heroWeight*(.42*Math.sin(motionTime*.47)+.16*Math.sin(motionTime*.83+1.))+cursor[1]*.16,
+      .74+p*.29+heroWeight*(1.05*Math.sin(motionTime*.36)+.3*Math.sin(motionTime*.71+2.))+(1.-heroWeight)*Math.sin(motionTime*.09)*.10+cursor[0]*.24,
+      -.42+Math.sin(p*1.2)*.25+heroWeight*(.26*Math.sin(motionTime*.29)+.1*Math.sin(motionTime*.62))+cursor[0]*.07
     ];
     field?.render({width,height,dpr,progress:p,time:motionTime,velocity:staticFrame?0:velocity,rotation,offset,zoom:zoom+(staticFrame?0:velocity*.018),strength,dark});
     layer.style.setProperty('--field-x',`${(offset[0]+1)*50}%`);layer.style.setProperty('--field-y',`${(1-offset[1])*50}%`);layer.style.setProperty('--field-glow',String(staticFrame?.08:mix(.06,.20,dark)));layer.style.setProperty('--journey-hero-weight',heroWeight.toFixed(3));layer.dataset.progress=p.toFixed(3);

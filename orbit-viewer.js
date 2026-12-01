@@ -17,8 +17,21 @@ export function mountOrbitViewer(container,options,language='en') {
   let pinchDistance=0;
   const tr=(en,zh)=>lang==='zh'?zh:en;
   const label=()=>Array.isArray(options.name)?tr(...options.name):(options.name||tr('Interactive 3D model','交互式三维模型'));
-  container.innerHTML=`<div class="orbit-viewer" style="position:relative;width:100%;height:100%;min-height:240px;overflow:hidden"><img class="orbit-poster" src="${options.poster||''}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"><canvas class="orbit-canvas" tabindex="0" style="display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab"></canvas><span class="orbit-hint" style="position:absolute;bottom:12px;left:14px;right:14px;text-align:center;color:#a3b496;font-size:11px;pointer-events:none"></span></div>`;
-  const canvas=container.querySelector('canvas'),poster=container.querySelector('.orbit-poster'),hint=container.querySelector('.orbit-hint');
+  // The previous model stays on screen until this one has drawn, so switching
+  // tasks or models never flashes an empty stage or a light poster.
+  const stale=[...container.children].filter(child=>child.classList.contains('orbit-viewer')&&child.orbitRelease);
+  stale.forEach(child=>clearTimeout(child.orbitTimer));
+  const release=()=>stale.forEach(child=>child.orbitRelease());
+  [...container.children].filter(child=>!stale.includes(child)).forEach(child=>child.remove());
+  if(getComputedStyle(container).position==='static')container.style.position='relative';
+  const root=document.createElement('div');root.className='orbit-viewer';
+  root.style.cssText=`position:${stale.length?'absolute;inset:0':'relative'};width:100%;height:100%;min-height:240px;overflow:hidden;opacity:0;transition:opacity .28s ease`;
+  root.innerHTML=`<img class="orbit-poster" src="${options.poster||''}" alt="" hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"><canvas class="orbit-canvas" tabindex="0" style="display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab"></canvas><span class="orbit-hint" style="position:absolute;bottom:12px;left:14px;right:14px;text-align:center;color:#a3b496;font-size:11px;pointer-events:none"></span>`;
+  container.append(root);
+  let revealed=false;
+  function settle(){release();root.style.position='relative';root.style.removeProperty('inset');}
+  function reveal(){revealed=true;requestAnimationFrame(()=>{root.style.opacity='1';});if(stale.length)setTimeout(()=>{if(!disposed)settle();},300);else settle();}
+  const canvas=root.querySelector('canvas'),poster=root.querySelector('.orbit-poster'),hint=root.querySelector('.orbit-hint');
   try{renderer=createCADRenderer(canvas);}catch{}
   function labels(){canvas.setAttribute('aria-label',label());canvas.setAttribute('role','img');hint.textContent=tr('Drag to rotate · Pinch to zoom','拖动旋转 · 双指缩放');}
   function render(){if(disposed||!data||!renderer)return;renderer.render(data,camera);canvas.dataset.yaw=camera.yaw.toFixed(4);canvas.dataset.pitch=camera.pitch.toFixed(4);canvas.dataset.zoom=camera.zoom.toFixed(3);}
@@ -52,9 +65,18 @@ export function mountOrbitViewer(container,options,language='en') {
   labels();
   const ready=loadGeometry(options.geometryUrl).then(result=>{
     if(disposed)return;data=result;
-    if(!renderer){hint.textContent=tr('Model preview','模型预览');canvas.hidden=true;container.dataset.modelReady='fallback';return;}
+    if(!renderer){hint.textContent=tr('Model preview','模型预览');canvas.hidden=true;poster.hidden=false;reveal();container.dataset.modelReady='fallback';return;}
     if(!Array.isArray(data.vertices)||!Array.isArray(data.faces)||!data.vertices.length||!data.faces.length)throw new Error('Geometry empty');
-    poster.hidden=true;render();container.dataset.modelReady='true';
-  }).catch(error=>{if(disposed||error.name==='AbortError')return;canvas.hidden=true;poster.hidden=false;hint.textContent=tr('Model preview','模型预览');container.dataset.modelReady='fallback';});
-  return {ready,pause(){},setLanguage(value){lang=value;labels();},destroy(){disposed=true;abort.abort();observer.disconnect();renderer?.dispose();}};
+    render();reveal();container.dataset.modelReady='true';
+  }).catch(error=>{if(disposed||error.name==='AbortError')return;canvas.hidden=true;poster.hidden=false;hint.textContent=tr('Model preview','模型预览');reveal();container.dataset.modelReady='fallback';});
+  return {ready,pause(){},setLanguage(value){lang=value;labels();},destroy(){
+    disposed=true;abort.abort();observer.disconnect();
+    // An unfinished viewer hands the still-visible model on to the next one.
+    if(revealed)release();else stale.forEach(child=>{child.orbitTimer=setTimeout(child.orbitRelease,1500);});
+    if(!root.isConnected){renderer?.dispose();return;}
+    // Keep the last frame for a following viewer to replace; otherwise clean up.
+    let released=false;
+    root.orbitRelease=()=>{if(released)return;released=true;clearTimeout(root.orbitTimer);renderer?.dispose();root.remove();};
+    root.orbitTimer=setTimeout(root.orbitRelease,1500);root.style.pointerEvents='none';
+  }};
 }
