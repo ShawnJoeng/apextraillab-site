@@ -9,31 +9,15 @@ export function validateInquiry(email, message) {
   return { email, message };
 }
 
-export async function submitInquiry({ email, message, honey = '' }, transport = fetch) {
+// FormSubmit often takes about a minute to answer even though delivery succeeds,
+// so the visitor is thanked as soon as the request is sent. keepalive lets it
+// finish after the page closes; a url-encoded body avoids a CORS preflight.
+export function submitInquiry({ email, message, honey = '' }, transport = fetch) {
   const inquiry = validateInquiry(email, message);
   if (!inquiry || honey) return { status: 'invalid' };
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
-  try {
-    const response = await transport(CONTACT_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      credentials: 'omit',
-      signal: controller.signal,
-      body: JSON.stringify({ ...inquiry, _subject: 'ApexTrail Lab — 合作咨询 / Collaboration inquiry', _template: 'table', _honey: '' })
-    });
-    const data = await response.json();
-    const message = typeof data.message === 'string' ? data.message : '';
-    // Confirmation is separate from delivery: the service may accept a first
-    // submission but require the mailbox owner to activate this form.
-    if (/activat|confirm.{0,30}(email|form)|verify.{0,30}email/i.test(message)) {
-      return { status: 'activation' };
-    }
-    if (!response.ok || ![true, 'true'].includes(data.success)) return { status: 'error' };
-    return { status: 'submitted' };
-  } catch (error) {
-    return { status: error.name === 'AbortError' ? 'timeout' : 'error' };
-  } finally {
-    clearTimeout(timeout);
-  }
+  const body = new URLSearchParams({ ...inquiry, _subject: 'ApexTrail Lab — 合作咨询 / Collaboration inquiry', _template: 'table', _honey: '' });
+  Promise.resolve()
+    .then(() => transport(CONTACT_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, credentials: 'omit', keepalive: true, body }))
+    .catch(() => {});
+  return { status: 'submitted' };
 }

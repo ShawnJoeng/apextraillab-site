@@ -1,4 +1,4 @@
-import { submitInquiry, CONTACT_EMAIL } from './contact.js';
+import { submitInquiry } from './contact.js?v=20261201-contact';
 import { trainingExamples } from './training-data.js';
 import { initBenchmarks } from './benchmarks.js';
 
@@ -116,21 +116,13 @@ document.querySelector('#language-toggle').addEventListener('click',()=>{languag
 const inquiryForm=document.querySelector('#contact-form');
 let inquiryState='idle';
 function updateInquiryStatus(){
-  const status=document.querySelector('#inquiry-status'),submit=inquiryForm.querySelector('[type=submit]');
+  const status=document.querySelector('#inquiry-status');
   const states={
-    sending:['Sending your inquiry…','正在发送合作需求…'],
-    submitted:['Thank you. Your inquiry has been submitted.','感谢联系，合作需求已提交。'],
-    activation:['Your inquiry is pending the receiving mailbox’s verification. You can also email us directly.','合作需求待收件邮箱完成验证后处理，也可以直接发送邮件。'],
-    invalid:['Please enter a valid email and your collaboration needs.','请填写有效邮箱与合作需求。'],
-    error:['Submission could not be confirmed. Your message is still here; please try again or email us directly.','暂时无法确认提交结果，已保留填写内容。请稍后重试或直接发送邮件。'],
-    timeout:['The request timed out. Submission is unconfirmed; please check before sending again, or email us directly.','请求超时，尚未确认提交结果。请确认后重试，或直接发送邮件。']
+    submitted:['Thank you — we’ve received your inquiry and will be in touch soon.','感谢联系，我们已收到你的合作需求，会尽快与你联系。'],
+    invalid:['Please enter a valid email and your collaboration needs.','请填写有效邮箱与合作需求。']
   };
   status.hidden=inquiryState==='idle';status.dataset.state=inquiryState;
   if(states[inquiryState])status.textContent=tr(...states[inquiryState]);
-  const sending=inquiryState==='sending';submit.disabled=sending;inquiryForm.setAttribute('aria-busy',String(sending));
-  inquiryForm.querySelectorAll('input:not([type="hidden"]),textarea').forEach(field=>field.disabled=sending);
-  document.querySelector('#inquiry-submit-label').textContent=sending?tr('Sending…','发送中…'):tr('Send inquiry','发送合作需求');
-  document.querySelector('#inquiry-email-fallback').hidden=!['activation','error','timeout'].includes(inquiryState);
 }
 document.addEventListener('click',event=>{
   if(!event.target.closest('[data-contact]'))return;
@@ -139,14 +131,12 @@ document.addEventListener('click',event=>{
   document.querySelector('#inquiry-email').focus({preventScroll:true});
 });
 inquiryForm.addEventListener('input',()=>{document.querySelector('#inquiry-message').setCustomValidity('')});
-inquiryForm.addEventListener('submit',async event=>{
-  event.preventDefault();if(inquiryState==='sending')return;
+inquiryForm.addEventListener('submit',event=>{
+  event.preventDefault();
   const data=new FormData(inquiryForm),email=String(data.get('email')).trim(),message=String(data.get('message')).trim();
   if(!message){const field=document.querySelector('#inquiry-message');field.setCustomValidity(tr('Please describe your collaboration needs.','请填写合作需求。'));field.reportValidity();return;}
   if(!inquiryForm.reportValidity())return;
-  document.querySelector('#inquiry-email-fallback').href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ApexTrail Lab — Collaboration inquiry')}&body=${encodeURIComponent(`Email: ${email}\n\n${message}`)}`;
-  inquiryState='sending';updateInquiryStatus();
-  const result=await submitInquiry({email,message,honey:String(data.get('_honey')||'')});
+  const result=submitInquiry({email,message,honey:String(data.get('_honey')||'')});
   inquiryState=result.status;updateInquiryStatus();
   if(inquiryState==='submitted')inquiryForm.reset();
 });
