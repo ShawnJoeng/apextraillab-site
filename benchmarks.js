@@ -4,12 +4,16 @@ const walkwayModels=[
   {name:'DeepSeek V4.1 Flash',score:79.66,folder:'assets/blender-benchmark/bw_1095/bw_1095__DcTN9PU',geometryUrl:'assets/showcases/walkway-deepseek/mesh.json',initialYaw:-2.82746,initialPitch:.71365},
   {name:'GLM 5.3',score:66.81,folder:'assets/blender-benchmark/bw_1095/bw_1095__eMA7PKu',geometryUrl:'assets/showcases/walkway-glm/mesh.json',initialYaw:.95798,initialPitch:.86851}
 ];
-// KVM routing rewards (hidden v5 total_M), rounded to two decimals. The human
-// reference (oracle replay) is the default; model runs follow best first.
-const pcbScores=[
-  {name:'Human Baseline',zhName:'Human Baseline / 人工基线',score:64.36,geometryUrl:'assets/pcb-human-baseline/mesh.json',poster:'assets/pcb-human-baseline/poster.svg'},
-  {name:'DeepSeek V4.1 Flash',zhName:'DeepSeek V4.1 Flash',score:35.55,geometryUrl:'assets/pcb-deepseek-flash/mesh.json',poster:'assets/pcb-deepseek-flash/poster.svg'},
-  {name:'GPT-6.2 Astra',zhName:'GPT-6.2 Astra',score:24.71,geometryUrl:'assets/pcb-gpt-astra/mesh.json',poster:'assets/pcb-gpt-astra/poster.svg'}
+// PCBWorld routing rewards (hidden v5 total_M, 12-01 fixed scorer), rounded to
+// two decimals. The human reference is the default; model runs follow best first.
+const pcbResult=(name,zhName,score,folder)=>({name,zhName,score,geometryUrl:`assets/${folder}/mesh.json`,poster:`assets/${folder}/poster.svg`});
+const pcbTasks=[
+  {id:'kvm',label:['KVM board','KVM 板'],board:['KVM routed board','KVM 布线板'],
+    brief:['Route a KVM board carrying HDMI, USB and power nets: classify nets from board evidence, then route with the PCBWorld engine.','布线一块含 HDMI、USB 与电源网络的 KVM 板：先依据板面信息分类网络，再用 PCBWorld 引擎完成布线。'],
+    scores:[pcbResult('Human Baseline','Human Baseline / 人工基线',94.42,'pcb-human-baseline'),pcbResult('DeepSeek V4.1 Flash','DeepSeek V4.1 Flash',70.54,'pcb-deepseek-flash'),pcbResult('GPT-6.2 Astra','GPT-6.2 Astra',36.12,'pcb-gpt-astra')]},
+  {id:'vl822',label:['VL822 USB hub','VL822 USB 集线器'],board:['VL822 routed board','VL822 布线板'],
+    brief:['Route a 225-footprint VL822 USB 3 hub board with five SuperSpeed differential-pair groups, keeping the result within the project design rules.','布线一块 225 个封装的 VL822 USB 3 集线器板，含五组 SuperSpeed 差分对，并满足工程设计规则。'],
+    scores:[pcbResult('Human Baseline','Human Baseline / 人工基线',99.29,'pcb-vl822-human-baseline'),pcbResult('GPT-6.2 Astra','GPT-6.2 Astra',72.93,'pcb-vl822-gpt-astra'),pcbResult('DeepSeek V4.1 Flash','DeepSeek V4.1 Flash',67.71,'pcb-vl822-deepseek-flash')]}
 ];
 // ParaForge-Bench tasks with their graded scores (×100); the reference solution
 // scores full marks. Meshes are tessellated from each delivered STEP; native
@@ -40,7 +44,7 @@ const cadModelNames={reference:['Reference','参考解'],opus:['Opus 5.5','Opus 
 export function initBenchmarks(getLanguage){
   const tr=(en,zh)=>getLanguage()==='zh'?zh:en;
   const video=document.querySelector('#walkway-video');
-  let selected='pcb',walkwayView='animation',inView=false,cadViewer=null,walkwayViewer=null,pcbViewer=null,cadLoading=false,walkwayLoading=false,pcbLoading=false,pcbScoreIndex=0,pcbModelVersion=0,walkwayModelIndex=0,walkwayModelVersion=0,cadTaskIndex=0,cadModelIndex=0,cadModelVersion=0;
+  let selected='pcb',walkwayView='animation',inView=false,cadViewer=null,walkwayViewer=null,pcbViewer=null,cadLoading=false,walkwayLoading=false,pcbLoading=false,pcbTaskIndex=0,pcbScoreIndex=0,pcbModelVersion=0,walkwayModelIndex=0,walkwayModelVersion=0,cadTaskIndex=0,cadModelIndex=0,cadModelVersion=0;
   function syncVideo(){
     const play=selected==='blender'&&walkwayView==='animation'&&inView&&!document.hidden;
     video.muted=true;video.autoplay=play;
@@ -86,16 +90,16 @@ export function initBenchmarks(getLanguage){
   renderCADSelection();
   async function mountPCB(force=false){
     if(!force&&(pcbViewer||pcbLoading))return;
-    const version=++pcbModelVersion,model=pcbScores[pcbScoreIndex];pcbLoading=true;
+    const version=++pcbModelVersion,task=pcbTasks[pcbTaskIndex],model=task.scores[pcbScoreIndex];pcbLoading=true;
     pcbViewer?.destroy();pcbViewer=null;
     try{const {mountOrbitViewer}=await import('./orbit-viewer.js');
     if(version!==pcbModelVersion)return;
     pcbViewer=mountOrbitViewer(document.querySelector('#pcb-reference-viewer'),{
       geometryUrl:model.geometryUrl,poster:model.poster,
-      name:[`KVM routed board · ${model.name}`,`KVM 布线板 · ${model.zhName}`],initialYaw:-.7,initialPitch:.58,initialZoom:.9
+      name:[`${task.board[0]} · ${model.name}`,`${task.board[1]} · ${model.zhName}`],initialYaw:-.7,initialPitch:.58,initialZoom:.9
     },getLanguage());
-    document.querySelector('#pcb-reference-viewer').dataset.model=model.name;
-    }catch{if(version===pcbModelVersion)document.querySelector('#pcb-reference-viewer').innerHTML=`<img class="orbit-fallback" src="${model.poster}" alt="KVM routed board · ${model.name}">`;}finally{if(version===pcbModelVersion)pcbLoading=false;}
+    document.querySelector('#pcb-reference-viewer').dataset.model=`${task.id}/${model.name}`;
+    }catch{if(version===pcbModelVersion)document.querySelector('#pcb-reference-viewer').innerHTML=`<img class="orbit-fallback" src="${model.poster}" alt="${task.board[0]} · ${model.name}">`;}finally{if(version===pcbModelVersion)pcbLoading=false;}
   }
   async function mountWalkway(){
     if(walkwayViewer||walkwayLoading)return;walkwayLoading=true;
@@ -157,7 +161,10 @@ export function initBenchmarks(getLanguage){
   renderWalkwaySelection();
   const pcbScoreList=document.querySelector('#pcb-score-list'),pcbPosition=document.querySelector('#pcb-score-position');
   function renderPCBScore(){
-    const model=pcbScores[pcbScoreIndex];
+    const task=pcbTasks[pcbTaskIndex],pcbScores=task.scores,model=pcbScores[pcbScoreIndex];
+    document.querySelector('#pcb-task-switch').innerHTML=pcbTasks.map((item,index)=>`<button type="button" data-pcb-task="${index}" aria-pressed="${index===pcbTaskIndex}">${tr(...item.label)}</button>`).join('');
+    document.querySelector('#pcb-task-switch').setAttribute('aria-label',tr('PCB task','PCB 任务'));
+    document.querySelector('#pcb-task-brief').textContent=tr(...task.brief);
     pcbScoreList.innerHTML=pcbScores.map((item,index)=>`<div class="comparison-score${index===pcbScoreIndex?' is-current':''}"><div><span>${tr(item.name,item.zhName)}</span><strong>${item.score.toFixed(2)}<span>/100</span></strong></div><div class="score-track"><span style="--score:${item.score}%"></span></div></div>`).join('');
     pcbPosition.textContent=`${pcbScoreIndex+1} / ${pcbScores.length}`;
     pcbPosition.setAttribute('aria-label',tr(model.name,model.zhName));
@@ -165,7 +172,12 @@ export function initBenchmarks(getLanguage){
   }
   let pcbVisible=false,pcbHover=false,pcbLastAction=performance.now();
   const pcbPanel=document.querySelector('#benchmark-pcb');
-  function cyclePCB(direction){pcbScoreIndex=(pcbScoreIndex+direction+pcbScores.length)%pcbScores.length;pcbLastAction=performance.now();renderPCBScore();mountPCB(true);}
+  function cyclePCB(direction){const count=pcbTasks[pcbTaskIndex].scores.length;pcbScoreIndex=(pcbScoreIndex+direction+count)%count;pcbLastAction=performance.now();renderPCBScore();mountPCB(true);}
+  document.querySelector('#pcb-task-switch').addEventListener('click',event=>{
+    const button=event.target.closest('[data-pcb-task]');if(!button||Number(button.dataset.pcbTask)===pcbTaskIndex)return;
+    pcbTaskIndex=Number(button.dataset.pcbTask);pcbScoreIndex=0;pcbLastAction=performance.now();renderPCBScore();mountPCB(true);
+    document.querySelector(`[data-pcb-task="${pcbTaskIndex}"]`)?.focus();
+  });
   document.querySelector('#pcb-score-prev')?.addEventListener('click',()=>cyclePCB(-1));
   document.querySelector('#pcb-score-next')?.addEventListener('click',()=>cyclePCB(1));
   pcbPanel.addEventListener('pointerenter',()=>{pcbHover=true;});
