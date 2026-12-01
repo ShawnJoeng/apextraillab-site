@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Modules and model requests need the local HTTP preview, even when this file is opened directly.
+    if (window.location.protocol === 'file:') {
+      window.location.replace('http://localhost:4173/' + window.location.search + window.location.hash);
+    }
+  </script>
+  <meta name="theme-color" content="#eeede6">
+  <meta name="description" content="ApexTrail Lab builds benchmarks and training data for real-world intelligence. Explore PCB design, Blender, CAD modeling, and custom data solutions.">
+  <title>ApexTrail Lab — The trail to AI’s next summit.</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=20261130-compact">
+  <link rel="stylesheet" href="reality.css">
+  <link rel="stylesheet" href="datasets.css">
+  <link rel="stylesheet" href="clarity.css">
+  <link rel="stylesheet" href="scroll-journey.css">
+  <link rel="stylesheet" href="product.css?v=20261201-cad-bench">
+  <script type="module" src="app.js?v=20261201-cad-bench"></script>
+</head>
+<body>
+  <div id="scroll-journey" class="scroll-journey" aria-hidden="true">
+    <canvas></canvas>
+    <svg class="journey-fallback" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><path d="M-100 700C280 100 400 1000 800 450S1300 50 1500 400M-100 720C280 120 400 1020 800 470S1300 70 1500 420M-100 740C280 140 400 1040 800 490S1300 90 1500 440M-100 760C280 160 400 1060 800 510S1300 110 1500 460M-100 780C280 180 400 1080 800 530S1300 130 1500 480M-100 800C280 200 400 1100 800 550S1300 150 1500 500"/></svg>
+  </div>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <header class="header">
+    <a href="#" class="brand" aria-label="ApexTrail Lab home"><img class="brand-mark" src="assets/apextrail-mark.svg" alt="" width="36" height="36"><span><span class="brand-name">ApexTrail</span><span class="brand-lab">Lab</span></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#domains" data-zh="产品概览">Overview</a><a href="#benchmarks" data-zh="评测基准">Benchmarks</a><a href="#training" data-zh="训练数据">Training data</a><a href="#contact" data-contact data-zh="商业合作">Partnerships</a>
+    </nav>
+    <div class="nav-actions"><button class="language-btn" id="language-toggle" aria-label="Switch to Chinese">EN <span>/ 中文</span></button><button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span></button></div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden><a href="#domains" data-zh="产品概览">Overview</a><a href="#benchmarks" data-zh="评测基准">Benchmarks</a><a href="#training" data-zh="训练数据">Training data</a><a href="#contact" data-contact data-zh="商业合作">Partnerships</a></nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-layout container">
+        <div class="hero-inner">
+          <h1 id="hero-title"><span data-zh="通往智能的">The trail to</span><span data-zh="下一座">AI’s next</span><span class="headline-cutout" data-zh="高峰。">summit.</span></h1>
+          <p class="hero-description" data-zh="以专业训练数据与真实任务评测，推动智能能力持续进阶。">Advancing AI capabilities through expert training data and real-world task evaluation.</p>
+          <div class="hero-actions"><a href="#domains" class="button button-primary"><span data-zh="查看产品概览">View product overview</span><span aria-hidden="true">↓</span></a></div>
+        </div>
+        <div class="hero-art" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="domains section container" id="domains" aria-labelledby="domains-title">
+      <div class="section-topline"><span class="eyebrow"><span data-zh="产品概览">Product overview</span></span></div>
+      <div class="section-heading"><h2 id="domains-title"><span data-zh="面向真实工作，">Built for real work.</span><br><span class="muted" data-zh="构建下一程智能。">Made for what’s next.</span></h2><p data-zh="从专业工程到三维创作，以高质量数据与评测推动模型能力进阶。">High-quality data and evaluation for the next step in engineering and 3D intelligence.</p></div>
+      <div class="domain-grid">
+        <div class="domain-card"><div class="domain-art pcb-art overview-art"><img src="assets/overview-art/pcb-v2.webp" alt="Concept illustration of PCB circuit design" loading="lazy" width="256" height="256"></div><div class="domain-card-copy"><h3 data-zh="PCB 电路设计">PCB design</h3><p data-zh="从电气连通到设计规则，检验真正的工程能力。">From net connectivity to design rules. Engineering that holds up.</p></div><div class="domain-card-bottom domain-card-links"><a href="#benchmarks" data-benchmark-link="pcb"><span class="status-dot"></span><span data-zh="评测基准">Benchmark</span><span>→</span></a><a href="#training" data-domain="pcb"><span class="hollow-dot"></span><span data-zh="训练数据">Training data</span><span>→</span></a></div></div>
+        <div class="domain-card"><div class="domain-art blender-art overview-art"><img src="assets/overview-art/blender-v2.webp" alt="Concept illustration of Blender 3D creation" loading="lazy" width="256" height="256"></div><div class="domain-card-copy"><h3>Blender</h3><p data-zh="从语言到三维世界：几何、材质、骨骼与动画。">From language to 3D worlds. Geometry, materials, rigs, and motion.</p></div><div class="domain-card-bottom domain-card-links"><a href="#benchmarks" data-benchmark-link="blender"><span class="status-dot"></span><span data-zh="评测基准">Benchmark</span><span>→</span></a><a href="#training" data-domain="blender"><span class="hollow-dot"></span><span data-zh="训练数据">Training data</span><span>→</span></a></div></div>
+        <div class="domain-card"><div class="domain-art cad-art overview-art"><img src="assets/overview-art/cad-v2.webp" alt="Concept illustration of parametric CAD modeling" loading="lazy" width="256" height="256"></div><div class="domain-card-copy"><h3 data-zh="CAD 参数化建模">CAD modeling</h3><p data-zh="围绕工业零件的参数化生成与编辑：从文本、图像或已有 CAD 输入出发，保留设计意图，输出可编辑、可制造的零件模型。">Parametric generation and editing for industrial parts: start from text, images, or existing CAD while preserving design intent.</p></div><div class="domain-card-bottom domain-card-links"><a href="#benchmarks" data-benchmark-link="cad"><span class="hollow-dot"></span><span data-zh="评测基准">Benchmark</span><span>→</span></a></div></div>
+        <div class="domain-card custom-domain-card"><div class="domain-art overview-art"><img src="assets/overview-art/custom-v2.webp" alt="Concept illustration of custom data solutions" loading="lazy" width="256" height="256"></div><div class="domain-card-copy"><h3 data-zh="个性化定制">Custom solutions</h3><p data-zh="围绕你的任务、工具与目标，定制专属数据与评测方案。">Data and evaluations tailored to your tasks, tools and goals.</p></div><div class="domain-card-bottom domain-card-links"><a href="#contact" data-contact><span data-zh="商业合作">Partnerships</span><span>↗</span></a></div></div>
+      </div>
+    </section>
+
+    <section class="benchmark-section section" id="benchmarks" aria-labelledby="benchmark-title"><div class="container">
+      <div class="section-topline"><span class="eyebrow" data-zh="评测基准">Benchmarks</span></div>
+      <div class="benchmark-heading"><h2 id="benchmark-title"><span data-zh="从“看起来正确”，">Beyond looking right.</span><br><em data-zh="到真正做到。">Actually working.</em></h2></div>
+      <div class="benchmark-workspace">
+        <div class="benchmark-tabs" role="tablist" aria-label="Benchmark domain"><button id="benchmark-tab-pcb" role="tab" aria-selected="true" aria-controls="benchmark-pcb" data-benchmark="pcb" aria-label="PCB Benchmark">PCB</button><button id="benchmark-tab-blender" role="tab" aria-selected="false" aria-controls="benchmark-blender" tabindex="-1" data-benchmark="blender" aria-label="Blender Benchmark">Blender</button><button id="benchmark-tab-cad" role="tab" aria-selected="false" aria-controls="benchmark-cad" tabindex="-1" data-benchmark="cad" aria-label="CAD Benchmark">CAD</button></div>
+        <div class="showcase-panels">
+          <section id="benchmark-pcb" class="showcase-panel" role="tabpanel" aria-labelledby="benchmark-tab-pcb">
+            <div class="showcase-visual"><div class="showcase-stage pcb-showcase-stage"><div id="pcb-reference-viewer"></div></div><div class="score-carousel-controls model-carousel-controls" role="group" aria-label="PCB model results"><button type="button" id="pcb-score-prev" aria-label="Previous PCB model result">←</button><span id="pcb-model-label" aria-live="polite">Human Baseline</span><span id="pcb-score-position">1 / 2</span><button type="button" id="pcb-score-next" aria-label="Next PCB model result">→</button></div></div>
+            <div class="showcase-story"><h3 data-zh="PCB 电路板布线">PCB circuit board routing</h3><p data-zh="从网络理解到布线决策，检验可交付的工程能力。">From net understanding to routing decisions, evaluate engineering that delivers.</p><dl class="showcase-dimensions showcase-task-facts"><div><dt data-zh="输入">Input</dt><dd data-zh="未布线的 KiCad 电路板">Unrouted KiCad board</dd></div><div><dt data-zh="交付">Deliverable</dt><dd data-zh="完成布线的电路板">Routed board</dd></div><div><dt data-zh="评分">Scores</dt><dd data-zh="Reference 与模型结果">Reference and model results</dd></div></dl><div class="showcase-scores showcase-right-scores" id="pcb-score-list"></div></div>
+          </section>
+          <section id="benchmark-blender" class="showcase-panel" role="tabpanel" aria-labelledby="benchmark-tab-blender" hidden>
+            <div class="showcase-visual"><div class="showcase-stage"><div id="walkway-animation-view"><video id="walkway-video" autoplay muted playsinline loop controls controlslist="nodownload" preload="metadata" poster="assets/blender-benchmark/bw_1095/bw_1095__KcAuWLq/poster.jpg" aria-label="Industrial walkway assembly animation"><source src="assets/blender-benchmark/bw_1095/bw_1095__KcAuWLq/preview.mp4" type="video/mp4"></video></div><div id="walkway-model-viewer" hidden></div></div><div class="showcase-view-switch" role="group" aria-label="Blender preview"><button data-walkway-view="animation" aria-pressed="true" data-zh="动画演示">Animation</button><button data-walkway-view="model" aria-pressed="false" data-zh="3D 模型">3D model</button></div><div class="score-carousel-controls model-carousel-controls" role="group" aria-label="Blender model results"><button type="button" id="walkway-model-prev" aria-label="Previous Blender model result">←</button><span id="walkway-model-label" aria-live="polite">GPT-6.2 Astra SC</span><span id="walkway-model-position">1 / 3</span><button type="button" id="walkway-model-next" aria-label="Next Blender model result">→</button></div></div>
+            <div class="showcase-story"><h3 data-zh="Blender 模型与动画生成">Blender model and animation generation</h3><p data-zh="面向三维模型与动画生成，检验模型对几何、材质、空间结构和动态行为的综合理解。">Evaluate model and animation generation across geometry, materials, spatial structure, and motion.</p><dl class="showcase-dimensions showcase-task-facts"><div><dt data-zh="输入">Input</dt><dd data-zh="自然语言任务与场景约束">Natural-language brief and scene constraints</dd></div><div><dt data-zh="交付">Deliverable</dt><dd data-zh="可编辑三维场景与动画">Editable 3D scene and animation</dd></div><div><dt data-zh="评分">Scores</dt><dd data-zh="三个模型的任务结果">Task results from three models</dd></div></dl><div id="walkway-model-scores" class="showcase-scores showcase-right-scores"></div></div>
+          </section>
+          <section id="benchmark-cad" class="showcase-panel" role="tabpanel" aria-labelledby="benchmark-tab-cad" hidden>
+            <div class="showcase-visual"><div class="showcase-stage"><div id="cad-reference-viewer"></div></div><div class="showcase-view-switch cad-task-switch" id="cad-task-switch" role="group" aria-label="CAD task"></div><div class="score-carousel-controls model-carousel-controls" role="group" aria-label="CAD model results"><button type="button" id="cad-model-prev" aria-label="Previous CAD model result">←</button><span id="cad-model-label" aria-live="polite">GPT-6 Astra</span><span id="cad-model-position">1 / 3</span><button type="button" id="cad-model-next" aria-label="Next CAD model result">→</button></div></div>
+            <div class="showcase-story"><h3 id="cad-task-title">Six-station Geneva indexing module</h3><p id="cad-task-brief"></p><dl class="showcase-dimensions showcase-task-facts"><div><dt data-zh="类型">Type</dt><dd id="cad-task-type"></dd></div><div><dt data-zh="输入">Input</dt><dd id="cad-task-input"></dd></div><div><dt data-zh="交付">Deliverable</dt><dd id="cad-task-deliverable"></dd></div></dl><div id="cad-model-scores" class="showcase-scores showcase-right-scores"></div></div>
+          </section>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="training-section section" id="training" aria-labelledby="training-title">
+      <div class="container training-intro"><div class="section-topline"><span class="eyebrow" data-zh="训练数据">Training data</span></div><h2 id="training-title"><span data-zh="评测发现边界。">Find the frontier.</span><br><em data-zh="数据推动突破。">Then move it.</em></h2><p data-zh="让专业任务的每一步，都成为模型可以学习的经验。">Turn every step of professional work into experience a model can learn from.</p></div>
+      <section class="samples-section section container" id="samples" aria-labelledby="samples-title"><h3 id="samples-title" class="sr-only" data-zh="训练数据案例">Training examples</h3><div class="sample-toolbar"><div class="filters" role="group" aria-label="Training domain"><button class="filter active" data-filter="blender" aria-pressed="true">Blender</button><button class="filter" data-filter="pcb" aria-pressed="false">PCB</button></div></div>
+      <div class="sample-workspace" id="sample-workspace"><div class="sample-preview"><div class="sample-media" id="sample-media"></div></div><div class="sample-inspector"><div class="sample-list" id="sample-list"></div><div class="sample-details"><div class="detail-tabs" role="tablist" aria-label="Training example details"><button role="tab" aria-selected="true" aria-controls="detail-panel" id="tab-task" data-detail="task" data-zh="案例介绍">Overview</button><button role="tab" aria-selected="false" aria-controls="detail-panel" id="tab-artifacts" data-detail="artifacts" tabindex="-1" data-zh="数据内容">Data included</button></div><div id="detail-panel" role="tabpanel" aria-labelledby="tab-task"></div></div></div></div>
+      <div class="sample-bottom"><button class="text-link" data-contact><span data-zh="获取匹配的数据方案">Find the right data for your model</span><span>↗</span></button></div>
+      </section>
+    </section>
+
+    <section class="about-section section container" id="about" aria-labelledby="about-title"><div class="section-topline"><span class="eyebrow"><span data-zh="我们的理念">About the lab</span></span></div><h2 id="about-title" class="manifesto"><span data-zh="下一次智能飞跃，">The next leap in intelligence</span><br><span data-zh="始于对真实工作的">starts with a deeper understanding</span><br><span data-zh="更深刻理解。">of <em>real work.</em></span></h2><div class="about-bottom"><p data-zh="ApexTrail Lab 专注于连接数字模型与物理世界。我们把复杂的专业任务转化为可检查、可学习的数据，让每一次评测都能指向下一步突破。">At ApexTrail Lab, we connect digital models with the physical world. We turn complex professional tasks into data that can be inspected and learned from, so every evaluation points toward the next breakthrough.</p></div></section>
+
+    <section class="contact-section" id="contact"><div class="container contact-inner"><div class="contact-row"><div class="contact-intro"><h2><span data-zh="让模型走得">Let’s build what’s</span><br><em data-zh="更远一些。">next.</em></h2><p data-zh="你希望模型接下来掌握什么？留下你的邮箱与合作需求，从一个真实任务开始。">What should your model master next? Leave your email and tell us what you’re building. Start with a real task.</p><div class="contact-address"><a class="contact-email" href="mailto:apextraillab@163.com">apextraillab@163.com <span aria-hidden="true">↗</span></a></div></div><form id="contact-form" class="inline-contact-form" action="https://formsubmit.co/apextraillab@163.com" method="POST"><input type="hidden" name="_subject" value="ApexTrail Lab — 合作咨询 / Collaboration inquiry"><input type="hidden" name="_template" value="table"><label class="form-trap" aria-hidden="true">Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label><label for="inquiry-email"><span data-zh="你的邮箱">Your email</span><input id="inquiry-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@organization.com"></label><label for="inquiry-message"><span data-zh="合作需求">How can we collaborate?</span><textarea id="inquiry-message" name="message" rows="5" required maxlength="4000" placeholder="Tell us about your tasks, data needs, or research idea."></textarea></label><button type="submit" class="button button-dark"><span id="inquiry-submit-label" data-zh="发送合作需求">Send inquiry</span><span>↗</span></button><p id="inquiry-status" role="status" aria-live="polite" hidden></p><a id="inquiry-email-fallback" class="contact-fallback" href="mailto:apextraillab@163.com" hidden><span data-zh="也可以直接发送邮件">Or email us directly</span><span>↗</span></a></form></div><span class="contact-contour" aria-hidden="true">↗</span></div></section>
+  </main>
+
+  <footer class="footer container"><div class="footer-top"><a href="#" class="brand"><img class="brand-mark" src="assets/apextrail-mark-light.svg" alt="" width="36" height="36"><span><span class="brand-name">ApexTrail</span><span class="brand-lab">Lab</span></span></a><p data-zh="通往智能的下一座高峰。">The trail to AI’s next summit.</p><a href="#" class="back-top" aria-label="Back to top">↑</a></div><div class="footer-bottom"><span>© 2026 ApexTrail Lab</span><nav aria-label="Footer navigation"><a href="#domains" data-zh="产品概览">Overview</a><a href="#benchmarks" data-zh="评测基准">Benchmarks</a><a href="#training" data-zh="训练数据">Training data</a><a href="#contact" data-contact data-zh="商业合作">Partnerships</a></nav></div></footer>
+
+
+  <button id="page-motion-toggle" class="page-motion-toggle" type="button" aria-label="Pause background animation" aria-pressed="false" title="Pause background animation"><svg class="page-motion-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2.5v10H4zM9.5 3H12v10H9.5z"/></svg><svg class="page-motion-play" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M4 2.5 13 8l-9 5.5z"/></svg><span class="page-motion-label">Motion</span></button>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs><radialGradient id="g"><stop stop-color="#443125"/><stop offset="1" stop-color="#151b16"/></radialGradient><linearGradient id="c" x1="200" x2="600"><stop stop-color="#6d7d66"/><stop offset=".5" stop-color="#ed956b"/><stop offset="1" stop-color="#7b8e72"/></linearGradient></defs>
+  <rect width="800" height="520" fill="#141b15"/><ellipse cx="400" cy="260" rx="310" ry="220" fill="url(#g)"/>
+  <g stroke="url(#c)" stroke-width="2"><path d="M164 180h110q30 0 46 28l80 140M635 180H525q-30 0-46 28l-79 140M164 345h108q30 0 46-28l82-140M635 345H525q-30 0-46-28l-79-140"/><path d="M285 125 515 395M285 395 515 125" opacity=".25"/></g>
+  <g stroke="#8c9a7e" fill="#1d271d"><rect x="116" y="140" width="90" height="80" rx="18"/><rect x="590" y="140" width="90" height="80" rx="18"/><rect x="116" y="305" width="90" height="80" rx="18"/><rect x="590" y="305" width="90" height="80" rx="18"/></g>
+  <g stroke="#e9a37d" stroke-width="3"><path d="M145 180h32m-16-16v32M619 180h32m-16-16v32M145 345h32m-16-16v32M619 345h32m-16-16v32"/></g>
+  <path d="m400 165 82 47v95l-82 48-82-48v-95z" fill="#2e3827" stroke="#b8c2a5" stroke-width="1.5"/><path d="m400 165 82 47-82 49-82-49z" fill="#c5784b" fill-opacity=".65" stroke="#d9ae87" stroke-width="1.5"/><path d="M400 261v94M482 212l-82 49-82-49" stroke="#dda07b" stroke-width="1.5"/><circle cx="400" cy="261" r="125" stroke="#c7b493" stroke-opacity=".15"/>
+</svg>

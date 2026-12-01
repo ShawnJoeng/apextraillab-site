@@ -1,0 +1,30 @@
+/* One shared background behind the page's foreground content. */
+.scroll-journey{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;contain:strict;--field-x:75%;--field-y:50%;--field-glow:.1}
+.scroll-journey>canvas{display:block;width:100%;height:100%;position:absolute;inset:0;mask-image:linear-gradient(90deg,#000 0%,#000b 12%,#0005 30%,#0004 50%,#0009 76%,#000 100%)}
+.scroll-journey:before{content:'';position:absolute;inset:-20%;background:radial-gradient(ellipse at var(--field-x) var(--field-y),#cd744343,transparent 44%),radial-gradient(ellipse at 15% 75%,#9cbe7333,transparent 40%);opacity:var(--field-glow);pointer-events:none}
+.journey-fallback{position:absolute;width:100%;height:100%;inset:0;fill:none;stroke:#d3885a;stroke-width:.7;opacity:.13}.scroll-journey.has-webgl .journey-fallback{display:none}
+.journey-ready .hero-layout,.journey-ready .domains>* , .journey-ready .benchmark-section>.container,.journey-ready .training-section>.container,.journey-ready .training-section>.samples-section,.journey-ready .about-section>*,.journey-ready .contact-inner,.journey-ready .footer>*{position:relative;z-index:2}
+.journey-ready .hero{isolation:auto}.journey-ready .domain-card,.journey-ready .benchmark-workspace,.journey-ready .sample-workspace{background:transparent;box-shadow:none}
+.reveal,.journey-ready .reveal{opacity:1;transform:none}
+html[data-background-motion=running] .domain-grid.is-visible .domain-card{animation:journey-card-enter .9s cubic-bezier(.2,.65,.2,1) both}
+html[data-background-motion=running] .domain-grid.is-visible .domain-card:nth-child(2){animation-delay:.09s}
+html[data-background-motion=running] .domain-grid.is-visible .domain-card:nth-child(3){animation-delay:.18s}
+html[data-background-motion=running] .domain-grid.is-visible .domain-card:nth-child(4){animation-delay:.27s}
+html[data-background-motion=running] .training-layout.is-visible .pipeline-step{animation:journey-card-enter .85s cubic-bezier(.2,.65,.2,1) both}
+html[data-background-motion=running] .training-layout.is-visible .pipeline-step:nth-child(2){animation-delay:.12s}
+html[data-background-motion=running] .training-layout.is-visible .pipeline-step:nth-child(3){animation-delay:.24s}
+@keyframes journey-card-enter{from{opacity:.7;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+.page-motion-toggle{position:fixed;right:19px;bottom:20px;z-index:45;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid #77856545;border-radius:50%;color:#a9b99c;background:#172011d9;backdrop-filter:blur(10px);box-shadow:0 4px 14px #0001;transition:background .25s,color .25s,opacity .2s}
+.page-motion-toggle[data-theme=light]{color:#5f6e54;background:#eeede6df;border-color:#78896544}.page-motion-toggle:hover{color:#e98d64;border-color:#bd8354}.page-motion-toggle:focus-visible{outline:2px solid #e98d64;outline-offset:4px}.page-motion-toggle svg{width:13px;height:13px;fill:currentColor}.page-motion-toggle .page-motion-play{margin-left:2px}
+.page-motion-toggle{width:auto;min-width:36px;border-radius:20px;padding:0 12px;gap:7px}.page-motion-label{font:400 10px var(--sans);white-space:nowrap}
+html.journey-ready[data-background-motion=paused] .reveal{transition:none;transform:none}
+@media(max-width:700px){.scroll-journey>canvas{mask-image:linear-gradient(90deg,#000 0%,#0005 25%,#0003 50%,#0006 80%,#000 100%)}.page-motion-toggle{right:12px;bottom:14px;width:auto;min-width:33px;height:33px}.page-motion-toggle.near-contact{opacity:.65}.page-motion-toggle.near-contact:focus-visible,.page-motion-toggle.near-contact:hover{opacity:1}}
+@media(prefers-reduced-motion:reduce){.journey-ready .reveal{transform:none!important;transition:none!important}.domain-card,.pipeline-step{animation:none!important}.scroll-journey:before{display:none}.page-motion-toggle{transition:none}}
+@media(max-width:360px){html[lang=zh-CN] .training-layout h2{font-size:36px;letter-spacing:-1.2px}}
+
+/* The cover and the page below are the same rendered object. */
+.scroll-journey{--journey-hero-weight:1}
+.scroll-journey>canvas{mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,calc(.36 + var(--journey-hero-weight)*.64)) 36%,rgba(0,0,0,calc(.28 + var(--journey-hero-weight)*.72)) 56%,#000 100%)}
+.scroll-journey:before{background:radial-gradient(ellipse at var(--field-x) var(--field-y),#de9a6745,transparent 48%),radial-gradient(ellipse at 94% 18%,#9bac8e38,transparent 46%);opacity:calc(var(--field-glow) + var(--journey-hero-weight)*.60)}
+.scroll-journey:not(.has-webgl):after{content:'';position:absolute;left:61%;top:17%;width:min(31vw,420px);height:min(55vh,420px);border:26px solid #cbc6b5;border-top-color:#efece2;border-right-color:#d7a486;border-radius:47% 53% 49% 51%;transform:rotate(-28deg);opacity:.42;box-shadow:inset 5px 1px 10px #b19d7b4d,4px 16px 27px #9677511f}
+@media(max-width:700px){.scroll-journey>canvas{mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,calc(.3 + var(--journey-hero-weight)*.7)) 35%,rgba(0,0,0,calc(.24 + var(--journey-hero-weight)*.76)) 57%,#000 100%)}.scroll-journey:not(.has-webgl):after{left:21%;top:58%;width:55vw;height:30vh;border-width:18px}}
