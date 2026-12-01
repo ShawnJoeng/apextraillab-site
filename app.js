@@ -1,6 +1,6 @@
-import { submitInquiry } from './contact.js?v=20261201-contact';
+import { submitInquiry } from './contact.js?v=20261201-pcb-bench';
 import { trainingExamples } from './training-data.js';
-import { initBenchmarks } from './benchmarks.js';
+import { initBenchmarks } from './benchmarks.js?v=20261201-pcb-bench';
 
 let language='en';
 try{language=localStorage.getItem('apextrail-language')==='zh'?'zh':'en';}catch{}

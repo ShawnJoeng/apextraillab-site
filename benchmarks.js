@@ -4,10 +4,11 @@ const walkwayModels=[
   {name:'DeepSeek V4.1 Flash',score:79.66,folder:'assets/blender-benchmark/bw_1095/bw_1095__DcTN9PU',geometryUrl:'assets/showcases/walkway-deepseek/mesh.json',initialYaw:-2.82746,initialPitch:.71365},
   {name:'GLM 5.3',score:66.81,folder:'assets/blender-benchmark/bw_1095/bw_1095__eMA7PKu',geometryUrl:'assets/showcases/walkway-glm/mesh.json',initialYaw:.95798,initialPitch:.86851}
 ];
-// Supplied KVM routing results. The human baseline is the default comparison;
-// the carousel keeps the other source-backed runs one click away.
+// KVM routing rewards (hidden v5 total_M), rounded to two decimals. The human
+// reference (oracle replay) is the default; model runs follow best first.
 const pcbScores=[
-  {name:'Human Baseline',zhName:'Human Baseline / 人工基线',score:67.30,geometryUrl:'assets/pcb-human-baseline/mesh.json',poster:'assets/pcb-human-baseline/poster.svg'},
+  {name:'Human Baseline',zhName:'Human Baseline / 人工基线',score:64.36,geometryUrl:'assets/pcb-human-baseline/mesh.json',poster:'assets/pcb-human-baseline/poster.svg'},
+  {name:'DeepSeek V4.1 Flash',zhName:'DeepSeek V4.1 Flash',score:35.55,geometryUrl:'assets/pcb-deepseek-flash/mesh.json',poster:'assets/pcb-deepseek-flash/poster.svg'},
   {name:'GPT-6.2 Astra',zhName:'GPT-6.2 Astra',score:24.71,geometryUrl:'assets/pcb-gpt-astra/mesh.json',poster:'assets/pcb-gpt-astra/poster.svg'}
 ];
 // ParaForge-Bench tasks with the 11.30 re-graded scores (×100). Meshes are
