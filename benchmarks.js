@@ -34,11 +34,7 @@ const cadTasks=[
   {id:'gear',label:['Spur gear','直齿齿轮'],title:['Spur gear m3 z24','直齿圆柱齿轮 m3 z24'],type:['Text to CAD','文生 CAD'],
     brief:['Model a reducer pinion whose involute profile is derived from module and tooth count, with a keyed H7 bore, four lightening holes and a process plan.','为减速器中间级小齿轮建模：由模数与齿数推导渐开线齿形，完成 H7 内孔与键槽、4 个减重孔，并给出工艺路线。'],
     input:['Gear parameters and GB standards','齿轮参数与国标要求'],deliverable:['PartDesign feature tree, STEP and process plan','PartDesign 特征树、STEP 与工艺路线'],
-    scores:{reference:100,deepseek:58.55,gpt:28.62,opus:26.23}},
-  {id:'cup',label:['Cup repair','杯体修复'],title:['Cup body repair','杯体模型修复'],type:['CAD editing','CAD 编辑'],
-    brief:['Repair the invalid terminal fillet of an existing cup model while keeping its open top, 2 mm wall and eight recesses.','修复已有杯体模型末端无效的圆角特征，同时保留顶部开口、2 mm 壁厚与八道凹槽。'],
-    input:['Existing FreeCAD model and change request','已有 FreeCAD 模型与变更要求'],deliverable:['Valid, watertight single-part model','有效、封闭的单一实体模型'],
-    scores:{reference:100,gpt:90,deepseek:72.5,opus:0}}
+    scores:{reference:100,deepseek:58.55,gpt:28.62,opus:26.23}}
 ];
 const cadModelNames={reference:['Reference','参考解'],opus:['Opus 5.5','Opus 5.5'],gpt:['GPT-6 Astra','GPT-6 Astra'],deepseek:['DeepSeek V4.1 Flash','DeepSeek V4.1 Flash']};
 export function initBenchmarks(getLanguage){
