@@ -1,12 +1,35 @@
-import { createCADRenderer } from './cad-renderer.js?v=20261201-nebula3';
+import { createCADRenderer } from './cad-renderer.js?v=20261202-fast';
+import { compactGeometry, decodeMesh, geometryBytes } from './mesh-format.js?v=20261202-fast';
 
-const geometryCache=new Map();
-function loadGeometry(url){
-  if(geometryCache.has(url))return geometryCache.get(url);
-  const ready=fetch(url).then(response=>{if(!response.ok)throw new Error('Geometry unavailable');return response.json();}).catch(error=>{geometryCache.delete(url);throw error;});
-  geometryCache.set(url,ready);
-  if(geometryCache.size>4)geometryCache.delete(geometryCache.keys().next().value);
-  return ready;
+// Decoded models stay cached (bounded by size) so returning to a result is instant.
+const geometryCache=new Map(),cacheBudget=96*1024*1024;
+function trimCache(){
+  let total=0;
+  [...geometryCache.values()].reverse().forEach((entry,index)=>{total+=entry.bytes;if(index&&total>cacheBudget)geometryCache.delete(entry.url);});
+}
+async function fetchGeometry(url,priority){
+  // The packed twin is several times smaller; plain JSON remains the fallback.
+  if(typeof DecompressionStream==='function'&&url.endsWith('/mesh.json')){
+    try{const response=await fetch(url.replace(/\.json$/,'.bin'),{priority});if(response.ok)return await decodeMesh(await response.arrayBuffer());}catch{}
+  }
+  const response=await fetch(url,{priority});if(!response.ok)throw new Error('Geometry unavailable');
+  return compactGeometry(await response.json());
+}
+function loadGeometry(url,priority='high'){
+  const cached=geometryCache.get(url);
+  if(cached){geometryCache.delete(url);geometryCache.set(url,cached);return cached.ready;}
+  const entry={url,bytes:0};
+  entry.ready=fetchGeometry(url,priority).then(geometry=>{entry.bytes=geometryBytes(geometry);trimCache();return geometry;},error=>{geometryCache.delete(url);throw error;});
+  geometryCache.set(url,entry);
+  return entry.ready;
+}
+// Quietly loads the results a visitor is likely to open next, one at a time.
+let prefetchQueue=[],prefetching=false;
+export function prefetchGeometry(urls){
+  if(navigator.connection?.saveData)return;
+  prefetchQueue=urls.filter(url=>url&&!geometryCache.has(url));
+  if(prefetching)return;prefetching=true;
+  (async()=>{while(prefetchQueue.length){const url=prefetchQueue.shift();if(!geometryCache.has(url))await loadGeometry(url,'low').catch(()=>{});}prefetching=false;})();
 }
 
 export function mountOrbitViewer(container,options,language='en') {
@@ -66,8 +89,7 @@ export function mountOrbitViewer(container,options,language='en') {
   const ready=loadGeometry(options.geometryUrl).then(result=>{
     if(disposed)return;data=result;
     if(!renderer){hint.textContent=tr('Model preview','模型预览');canvas.hidden=true;poster.hidden=false;reveal();container.dataset.modelReady='fallback';return;}
-    const hasMesh=Array.isArray(data.vertices)&&Array.isArray(data.faces)&&data.vertices.length&&data.faces.length,hasPoints=Array.isArray(data.points)&&data.points.length;
-    if(!hasMesh&&!hasPoints)throw new Error('Geometry empty');
+    if(!(data.kind==='points'?data.points.length:data.indices.length))throw new Error('Geometry empty');
     render();reveal();container.dataset.modelReady='true';
   }).catch(error=>{if(disposed||error.name==='AbortError')return;canvas.hidden=true;poster.hidden=false;hint.textContent=tr('Model preview','模型预览');reveal();container.dataset.modelReady='fallback';});
   return {ready,pause(){},setLanguage(value){lang=value;labels();},destroy(){

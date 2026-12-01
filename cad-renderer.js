@@ -1,4 +1,8 @@
+import {compactGeometry} from './mesh-format.js?v=20261202-fast';
+
 // Depth-buffered native mesh renderer, shared by CAD and Blender showcases.
+// It draws compact geometry (mesh-format.js); plain JSON previews are converted once.
+const compacted=new WeakMap();
 export function createCADRenderer(canvas) {
   const gl=canvas.getContext('webgl',{antialias:true,alpha:true,powerPreference:'low-power'});
   if(!gl)return null;
@@ -43,7 +47,7 @@ export function createCADRenderer(canvas) {
       float a=exp(-d*d*4.5)*(haze>0.?vColor.a*haze:1.);
       gl_FragColor=vec4(vColor.rgb*a,a);
     }`;
-  let program,pointProgram,buffers=[],mesh=null,count=0,radius=1,centeredVertices=[],fitReference=null,fitSpans=null;
+  let program,pointProgram,buffers=[],mesh=null,count=0,radius=1,centeredVertices=new Float32Array(0),fitReference=null,fitSpans=null;
   try{
     const compile=(kind,source)=>{const shader=gl.createShader(kind);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error('Shader compilation failed');return shader;};
     const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);
@@ -56,43 +60,44 @@ export function createCADRenderer(canvas) {
   const minmax=gl.getExtension('EXT_blend_minmax');
   const pointUniforms=Object.fromEntries(['rotation','scale','offset','pointSize','haze'].map(name=>[name,gl.getUniformLocation(pointProgram,name)]));
   const uniforms=Object.fromEntries(['rotation','scale','offset'].map(name=>[name,gl.getUniformLocation(program,name)]));
-  function preparePoints(data){
+  function bounds(values){
     const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
-    for(const point of data.points)for(let i=0;i<3;i++){low[i]=Math.min(low[i],point[i]);high[i]=Math.max(high[i],point[i]);}
-    const center=low.map((v,i)=>(v+high[i])/2);radius=0;
-    centeredVertices=data.points.map(point=>point.map((value,i)=>value-center[i]));
-    for(const point of centeredVertices)radius=Math.max(radius,Math.hypot(...point));radius=Math.max(radius,.0001);
-    count=data.points.length;
-    for(const [name,values,size] of [['position',centeredVertices.flat(),3],['color',data.pointColors.flat(),4]]){
-      const buffer=gl.createBuffer();buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(values),gl.STATIC_DRAW);
-      const loc=gl.getAttribLocation(pointProgram,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);
+    for(let i=0;i<values.length;i+=3)for(let k=0;k<3;k++){low[k]=Math.min(low[k],values[i+k]);high[k]=Math.max(high[k],values[i+k]);}
+    const center=low.map((v,k)=>(v+high[k])/2);centeredVertices=new Float32Array(values.length);radius=0;
+    for(let i=0;i<values.length;i+=3){
+      const x=centeredVertices[i]=values[i]-center[0],y=centeredVertices[i+1]=values[i+1]-center[1],z=centeredVertices[i+2]=values[i+2]-center[2];
+      radius=Math.max(radius,Math.hypot(x,y,z));
+    }
+    radius=Math.max(radius,.0001);
+  }
+  function upload(target,attributes){
+    for(const [name,values,size] of attributes){
+      const buffer=gl.createBuffer();buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,values,gl.STATIC_DRAW);
+      const loc=gl.getAttribLocation(target,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);
     }
   }
   function prepare(data){
     buffers.forEach(buffer=>gl.deleteBuffer(buffer));buffers=[];mesh=data;fitReference=null;fitSpans=null;
-    if(data.points){preparePoints(data);return;}
-    const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
-    for(const point of data.vertices)for(let i=0;i<3;i++){low[i]=Math.min(low[i],point[i]);high[i]=Math.max(high[i],point[i]);}
-    const center=low.map((v,i)=>(v+high[i])/2);radius=0;
-    for(const point of data.vertices)radius=Math.max(radius,Math.hypot(...point.map((v,i)=>v-center[i])));
-    radius=Math.max(radius,.0001);centeredVertices=data.vertices.map(point=>point.map((value,i)=>value-center[i]));
-    const positions=[],normals=[],colors=[];
-    data.faces.forEach((face,index)=>{
-      if(face.length<3)return;
-      const triangle=[face[0],face[1],face[2]],p=triangle.map(i=>data.vertices[i]);
-      if(p.some(point=>!point))return;
-      const u=p[1].map((v,i)=>v-p[0][i]),v=p[2].map((v,i)=>v-p[0][i]);
-      const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n);if(!len)return;
-      let base=data.faceColors?.[index]??data.colors?.[index]??[.78,.79,.75];
-      if(typeof base==='number')base=data.materials?.[base]?.color||[.78,.79,.75];
-      base=base.slice(0,3).map(value=>Math.max(.025,Math.min(1,value>1?value/255:value)));
-      p.forEach((point,local)=>{positions.push(...point.map((v,i)=>v-center[i]));const normal=data.normals?.[triangle[local]];normals.push(...(normal||n.map(v=>v/len)));colors.push(...base);});
-    });
-    count=positions.length/3;
-    for(const [name,values] of [['position',positions],['normal',normals],['color',colors]]){
-      const buffer=gl.createBuffer();buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(values),gl.STATIC_DRAW);
-      const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+    if(data.kind==='points'){bounds(data.points);count=data.points.length/3;upload(pointProgram,[['position',centeredVertices,3],['color',data.pointColors,4]]);return;}
+    bounds(data.positions);
+    // Flat-shaded triangles: each corner carries its face normal and material colour.
+    const {indices,materialIds,palette}=data,vertices=centeredVertices,triangles=indices.length/3;
+    const positions=new Float32Array(triangles*9),normals=new Float32Array(triangles*9),colors=new Float32Array(triangles*9);
+    let written=0;
+    for(let t=0;t<triangles;t++){
+      const a=indices[t*3]*3,b=indices[t*3+1]*3,c=indices[t*3+2]*3;
+      const ux=vertices[b]-vertices[a],uy=vertices[b+1]-vertices[a+1],uz=vertices[b+2]-vertices[a+2];
+      const vx=vertices[c]-vertices[a],vy=vertices[c+1]-vertices[a+1],vz=vertices[c+2]-vertices[a+2];
+      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz);if(!len)continue;
+      const m=materialIds[t]*3;
+      for(const corner of [a,b,c]){
+        positions[written]=vertices[corner];positions[written+1]=vertices[corner+1];positions[written+2]=vertices[corner+2];
+        normals[written]=nx/len;normals[written+1]=ny/len;normals[written+2]=nz/len;
+        colors[written]=palette[m];colors[written+1]=palette[m+1];colors[written+2]=palette[m+2];written+=3;
+      }
     }
+    count=written/3;
+    upload(program,[['position',positions.subarray(0,written),3],['normal',normals.subarray(0,written),3],['color',colors.subarray(0,written),3]]);
   }
   return {
     render(data,camera={}){
@@ -103,7 +108,8 @@ export function createCADRenderer(canvas) {
       const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
       const dpr=Math.min(devicePixelRatio||1,2),width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
-      const points=!!data.points,active=points?pointProgram:program,u=points?pointUniforms:uniforms;
+      if(!data.kind){if(!compacted.has(data))compacted.set(data,compactGeometry(data));data=compacted.get(data);}
+      const points=data.kind==='points',active=points?pointProgram:program,u=points?pointUniforms:uniforms;
       gl.useProgram(active);if(mesh!==data)prepare(data);
       gl.viewport(0,0,width,height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);
       if(points){gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);}else{gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);}
@@ -111,7 +117,7 @@ export function createCADRenderer(canvas) {
       if(!fitSpans){
         const fy=camera.fitYaw??fitReference.yaw,fp=camera.fitPitch??fitReference.pitch,cy=Math.cos(fy),sy=Math.sin(fy),cp=Math.cos(fp),sp=Math.sin(fp);
         let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-        for(const [x,y,z] of centeredVertices){const rx=cy*x-sy*y,ry=sy*x+cy*y,py=-sp*ry+cp*z;minX=Math.min(minX,rx);maxX=Math.max(maxX,rx);minY=Math.min(minY,py);maxY=Math.max(maxY,py);}
+        for(let i=0;i<centeredVertices.length;i+=3){const x=centeredVertices[i],y=centeredVertices[i+1],z=centeredVertices[i+2],rx=cy*x-sy*y,ry=sy*x+cy*y,py=-sp*ry+cp*z;minX=Math.min(minX,rx);maxX=Math.max(maxX,rx);minY=Math.min(minY,py);maxY=Math.max(maxY,py);}
         fitSpans=[Math.max(maxX-minX,.0001),Math.max(maxY-minY,.0001)];
       }
       const pixelScale=Math.min(width*.83/fitSpans[0],height*.83/fitSpans[1])*zoom;

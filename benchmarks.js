@@ -48,6 +48,10 @@ const cadTasks=[
     input:['Gear parameters and GB standards','齿轮参数与国标要求'],deliverable:['PartDesign feature tree, STEP and process plan','PartDesign 特征树、STEP 与工艺路线'],
     scores:{reference:100,deepseek:58.55,gpt:28.62,opus:26.23}}
 ];
+// After a model has drawn, the rest of its carousel and the first result of the
+// other tasks load quietly in the background, so the next switch is immediate.
+const upcoming=(urls,index)=>urls.map((_,i)=>urls[(index+i)%urls.length]).slice(1);
+async function prefetch(urls){try{const {prefetchGeometry}=await import('./orbit-viewer.js?v=20261202-fast');prefetchGeometry(urls);}catch{}}
 const cadModelNames={reference:['Reference','参考解'],opus:['Opus 5.5','Opus 5.5'],gpt:['GPT-6 Astra','GPT-6 Astra'],deepseek:['DeepSeek V4.1 Flash','DeepSeek V4.1 Flash']};
 export function initBenchmarks(getLanguage){
   const tr=(en,zh)=>getLanguage()==='zh'?zh:en;
@@ -64,12 +68,14 @@ export function initBenchmarks(getLanguage){
     if(!force&&(cadViewer||cadLoading))return;
     const version=++cadModelVersion,task=cadTasks[cadTaskIndex],model=cadResults(task)[cadModelIndex],folder=`assets/cad-bench/${task.id}/${model.id}`;cadLoading=true;
     cadViewer?.destroy();cadViewer=null;
-    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-nebula3');
+    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261202-fast');
     if(version!==cadModelVersion)return;
     cadViewer=mountOrbitViewer(document.querySelector('#cad-reference-viewer'),{
       geometryUrl:`${folder}/mesh.json`,poster:`${folder}/poster.png`,
       name:[0,1].map(i=>`${task.title[i]} · ${cadModelNames[model.id][i]}`),initialYaw:2.35,initialPitch:.5,initialZoom:.85
     },getLanguage());
+    const cadUrl=(item,result)=>`assets/cad-bench/${item.id}/${result.id}/mesh.json`;
+    cadViewer.ready.then(()=>{if(version===cadModelVersion)prefetch([...upcoming(cadResults(task).map(result=>cadUrl(task,result)),cadModelIndex),...cadTasks.filter(item=>item!==task).map(item=>cadUrl(item,cadResults(item)[0]))]);});
     document.querySelector('#cad-reference-viewer').dataset.model=`${task.id}/${model.id}`;
     }catch{if(version===cadModelVersion)document.querySelector('#cad-reference-viewer').innerHTML=`<img class="orbit-fallback" src="${folder}/poster.png" alt="${task.title[0]} · ${model.name}">`;}finally{if(version===cadModelVersion)cadLoading=false;}
   }
@@ -100,12 +106,13 @@ export function initBenchmarks(getLanguage){
     if(!force&&(pcbViewer||pcbLoading))return;
     const version=++pcbModelVersion,task=pcbTasks[pcbTaskIndex],model=task.scores[pcbScoreIndex];pcbLoading=true;
     pcbViewer?.destroy();pcbViewer=null;
-    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-nebula3');
+    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261202-fast');
     if(version!==pcbModelVersion)return;
     pcbViewer=mountOrbitViewer(document.querySelector('#pcb-reference-viewer'),{
       geometryUrl:model.geometryUrl,poster:model.poster,
       name:[`${task.board[0]} · ${model.name}`,`${task.board[1]} · ${model.zhName}`],initialYaw:-.7,initialPitch:.58,initialZoom:.9
     },getLanguage());
+    pcbViewer.ready.then(()=>{if(version===pcbModelVersion)prefetch([...upcoming(task.scores.map(item=>item.geometryUrl),pcbScoreIndex),...pcbTasks.filter(item=>item!==task).map(item=>item.scores[0].geometryUrl)]);});
     document.querySelector('#pcb-reference-viewer').dataset.model=`${task.id}/${model.name}`;
     }catch{if(version===pcbModelVersion)document.querySelector('#pcb-reference-viewer').innerHTML=`<img class="orbit-fallback" src="${model.poster}" alt="${task.board[0]} · ${model.name}">`;}finally{if(version===pcbModelVersion)pcbLoading=false;}
   }
@@ -115,12 +122,13 @@ export function initBenchmarks(getLanguage){
     const task=blenderTasks[blenderTaskIndex];
     if(!task.mesh||blenderViewer||blenderLoading)return;blenderLoading=true;
     const version=++blenderModelVersion,model=task.results[blenderModelIndex],folder=blenderFolder(task,model);
-    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-nebula3');
+    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261202-fast');
     if(version!==blenderModelVersion)return;
     blenderViewer=mountOrbitViewer(document.querySelector('#blender-model-viewer'),{
       geometryUrl:`${folder}/mesh.json`,poster:`${folder}/poster.jpg`,
       name:[0,1].map(i=>`${task.title[i]} · ${blenderName(model,i)}`),initialYaw:model.view[0],initialPitch:model.view[1]
     },getLanguage());
+    blenderViewer.ready.then(()=>{if(version===blenderModelVersion)prefetch([...upcoming(task.results.map(result=>`${blenderFolder(task,result)}/mesh.json`),blenderModelIndex),...blenderTasks.filter(item=>item!==task&&item.mesh).map(item=>`${blenderFolder(item,item.results[0])}/mesh.json`)]);});
     document.querySelector('#blender-model-viewer').dataset.model=`${task.id}/${model.id}`;
     }catch{if(version===blenderModelVersion)document.querySelector('#blender-model-viewer').innerHTML=`<img class="orbit-fallback" src="${folder}/poster.jpg" alt="${task.title[0]} · ${blenderName(model,0)}">`;}finally{if(version===blenderModelVersion)blenderLoading=false;}
   }
