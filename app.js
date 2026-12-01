@@ -1,6 +1,6 @@
-import { submitInquiry } from './contact.js?v=20261201-no-cup';
-import { trainingExamples } from './training-data.js?v=20261201-no-cup';
-import { initBenchmarks } from './benchmarks.js?v=20261201-no-cup';
+import { submitInquiry } from './contact.js?v=20261201-blender-bench';
+import { trainingExamples } from './training-data.js?v=20261201-blender-bench';
+import { initBenchmarks } from './benchmarks.js?v=20261201-blender-bench';
 
 let language='en';
 try{language=localStorage.getItem('apextrail-language')==='zh'?'zh':'en';}catch{}

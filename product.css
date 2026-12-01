@@ -252,11 +252,11 @@
 .showcase-visual{height:100%;display:flex;flex-direction:column;min-width:0}
 .benchmark-section .showcase-visual>.showcase-stage{flex:1 1 0;height:auto;min-height:0;width:100%}
 .model-carousel-controls{flex:none;margin-top:12px;gap:14px;min-height:40px}
-#walkway-model-label{flex:1;min-width:0;color:#d1c4b6;font-size:12px;line-height:1.6}
-#walkway-model-position{font:10px var(--mono);color:#8c9a82;white-space:nowrap}
+#blender-model-label{flex:1;min-width:0;color:#d1c4b6;font-size:12px;line-height:1.6}
+#blender-model-position{font:10px var(--mono);color:#8c9a82;white-space:nowrap}
 .showcase-visual>.showcase-view-switch{flex:none;margin-top:12px;padding-bottom:0;min-height:29px}
-#walkway-model-scores .comparison-score{opacity:.72;transition:opacity .25s}
-#walkway-model-scores .comparison-score.is-current{opacity:1}
+#blender-model-scores .comparison-score{opacity:.72;transition:opacity .25s}
+#blender-model-scores .comparison-score.is-current{opacity:1}
 /* CAD and PCB put a task switch above the preview and share the model carousel. */
 #cad-model-label{flex:1;min-width:0;color:#d1c4b6;font-size:12px;line-height:1.6}
 #cad-model-position{font:10px var(--mono);color:#8c9a82;white-space:nowrap}
@@ -284,3 +284,5 @@
 .media-toggle>button[aria-pressed=true],.media-toggle>button[aria-pressed=true]:hover{color:#17130f;background:transparent}
 .training-media-switch{border-bottom:0;flex-basis:auto;height:auto;margin-bottom:18px}
 @media(prefers-reduced-motion:reduce){.media-toggle::before{transition:none}}
+
+.media-toggle>button:disabled{opacity:.38;cursor:not-allowed}

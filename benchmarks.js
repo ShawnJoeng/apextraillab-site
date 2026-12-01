@@ -1,8 +1,19 @@
-// Scores are the supplied bw_1095 task MEAN values, rounded to two decimals.
-const walkwayModels=[
-  {name:'GPT-6.2 Astra SC',score:86.31,folder:'assets/blender-benchmark/bw_1095/bw_1095__KcAuWLq',geometryUrl:'assets/showcases/walkway/mesh.json',initialYaw:2.45,initialPitch:.65},
-  {name:'DeepSeek V4.1 Flash',score:79.66,folder:'assets/blender-benchmark/bw_1095/bw_1095__DcTN9PU',geometryUrl:'assets/showcases/walkway-deepseek/mesh.json',initialYaw:-2.82746,initialPitch:.71365},
-  {name:'GLM 5.3',score:66.81,folder:'assets/blender-benchmark/bw_1095/bw_1095__eMA7PKu',geometryUrl:'assets/showcases/walkway-glm/mesh.json',initialYaw:.95798,initialPitch:.86851}
+// Blender bench tasks with their V3.1.8 rewards (×100); each task designates one
+// delivery as its Reference. Results are listed best first. view is the
+// delivered camera's [yaw, pitch]; the volumetric nebula has no orbit mesh.
+const blenderTasks=[
+  {id:'gorilla',mesh:true,label:['Gorilla physics','大猩猩物理'],title:['Pink gorilla physics playground','粉色大猩猩物理游乐场'],type:['Physics simulation · rigging','物理仿真 · 骨骼绑定'],
+    brief:['Build a rigged, stylised pink gorilla and a rigid-body playground of its copies: it knuckle-walks in, roars and pushes one copy into the others, which tumble and settle.','搭建带完整骨骼的风格化粉色大猩猩与多只复制体的刚体游乐场：主角指关节着地走入、咆哮，把一只复制体推向其他个体，翻滚碰撞后静止。'],
+    deliverable:['Rigged .blend with physics controls and .mp4','含骨骼与物理参数的 .blend 和 .mp4'],
+    results:[{id:'reference',score:78.98,view:[2.93241,.3161]},{id:'deepseek',name:'DeepSeek V4.1 Flash',score:51.39,view:[3.04736,.26825]},{id:'opus',name:'Opus 5.5',score:46.55,view:[1.28902,.18543]},{id:'kimi',name:'Kimi K3',score:44.72,view:[3.13132,.34019]}]},
+  {id:'snack',mesh:true,label:['Snack packaging','零食包装'],title:['Snack packages push and pile','零食包装推挤堆叠'],type:['Physics simulation · file organisation','物理仿真 · 文件组织'],
+    brief:['Model chip bags, wafer bars, croissant wrappers, sandwich packs and a noodle tray, then push the stack so bags deform slightly while cartons stay rigid, keeping a reset collection.','建模薯片袋、威化、可颂包装、三明治盒与面碗五类包装，推动包装堆滑动翻倒：软袋轻微形变、纸盒保持刚性，并保留可重置的初始集合。'],
+    deliverable:['.blend with packages, physics and reset, and .mp4','含包装、物理与重置集合的 .blend 和 .mp4'],
+    results:[{id:'reference',score:83.19,view:[2.7844,.3728]},{id:'gpt',name:'GPT-6.2 Sol SC',score:71.34,view:[2.81062,.79334]},{id:'deepseek',name:'DeepSeek V4.1 Flash',score:64.34,view:[-2.79857,.27136]},{id:'glm',name:'GLM 5.3 Flash',score:54.77,view:[2.38119,.38036]}]},
+  {id:'nebula',mesh:false,label:['Volumetric nebula','体积星云'],title:['Volumetric nebula filament drift','体积星云丝状漂移'],type:['Procedural materials','程序化材质'],
+    brief:['Shape a nebula entirely in volume shading, with blue and crimson cores, dust lanes and a star field, expose its tuning controls and animate slow filament drift from a fixed view.','完全以体积着色构建星云：蓝色与绯红核心、暗尘带与星场，暴露可调参数，并在固定视角下呈现缓慢的丝状漂移。'],
+    deliverable:['.blend with volume controls and .mp4','含体积参数控制的 .blend 和 .mp4'],
+    results:[{id:'reference',score:85.02},{id:'deepseek',name:'DeepSeek V4.1 Flash',score:81.56},{id:'gpt',name:'GPT-6.2 Astra SC',score:77.80},{id:'hy4',name:'HY4',score:59.21}]}
 ];
 // PCBWorld routing rewards (hidden v5 total_M, 12-01 fixed scorer), rounded to
 // two decimals. The human reference is the default; model runs follow best first.
@@ -39,10 +50,10 @@ const cadTasks=[
 const cadModelNames={reference:['Reference','参考解'],opus:['Opus 5.5','Opus 5.5'],gpt:['GPT-6 Astra','GPT-6 Astra'],deepseek:['DeepSeek V4.1 Flash','DeepSeek V4.1 Flash']};
 export function initBenchmarks(getLanguage){
   const tr=(en,zh)=>getLanguage()==='zh'?zh:en;
-  const video=document.querySelector('#walkway-video');
-  let selected='pcb',walkwayView='animation',inView=false,cadViewer=null,walkwayViewer=null,pcbViewer=null,cadLoading=false,walkwayLoading=false,pcbLoading=false,pcbTaskIndex=0,pcbScoreIndex=0,pcbModelVersion=0,walkwayModelIndex=0,walkwayModelVersion=0,cadTaskIndex=0,cadModelIndex=0,cadModelVersion=0;
+  const video=document.querySelector('#blender-video');
+  let selected='pcb',blenderView='animation',inView=false,cadViewer=null,blenderViewer=null,pcbViewer=null,cadLoading=false,blenderLoading=false,pcbLoading=false,pcbTaskIndex=0,pcbScoreIndex=0,pcbModelVersion=0,blenderTaskIndex=0,blenderModelIndex=0,blenderModelVersion=0,cadTaskIndex=0,cadModelIndex=0,cadModelVersion=0;
   function syncVideo(){
-    const play=selected==='blender'&&walkwayView==='animation'&&inView&&!document.hidden;
+    const play=selected==='blender'&&blenderView==='animation'&&inView&&!document.hidden;
     video.muted=true;video.autoplay=play;
     if(play)video.play().catch(()=>{});else video.pause();
   }
@@ -97,32 +108,48 @@ export function initBenchmarks(getLanguage){
     document.querySelector('#pcb-reference-viewer').dataset.model=`${task.id}/${model.name}`;
     }catch{if(version===pcbModelVersion)document.querySelector('#pcb-reference-viewer').innerHTML=`<img class="orbit-fallback" src="${model.poster}" alt="${task.board[0]} · ${model.name}">`;}finally{if(version===pcbModelVersion)pcbLoading=false;}
   }
-  async function mountWalkway(){
-    if(walkwayViewer||walkwayLoading)return;walkwayLoading=true;
-    const version=++walkwayModelVersion,model=walkwayModels[walkwayModelIndex];
+  const blenderName=(model,i)=>model.id==='reference'?['Reference','参考解'][i]:model.name;
+  const blenderFolder=(task,model)=>`assets/blender-bench/${task.id}/${model.id}`;
+  async function mountBlender(){
+    const task=blenderTasks[blenderTaskIndex];
+    if(!task.mesh||blenderViewer||blenderLoading)return;blenderLoading=true;
+    const version=++blenderModelVersion,model=task.results[blenderModelIndex],folder=blenderFolder(task,model);
     try{const {mountOrbitViewer}=await import('./orbit-viewer.js');
-    if(version!==walkwayModelVersion)return;
-    walkwayViewer=mountOrbitViewer(document.querySelector('#walkway-model-viewer'),{
-      geometryUrl:model.geometryUrl,poster:`${model.folder}/poster.jpg`,
-      name:[`Industrial walkway · ${model.name}`,`高架工业走道 · ${model.name}`],initialYaw:model.initialYaw,initialPitch:model.initialPitch
+    if(version!==blenderModelVersion)return;
+    blenderViewer=mountOrbitViewer(document.querySelector('#blender-model-viewer'),{
+      geometryUrl:`${folder}/mesh.json`,poster:`${folder}/poster.jpg`,
+      name:[0,1].map(i=>`${task.title[i]} · ${blenderName(model,i)}`),initialYaw:model.view[0],initialPitch:model.view[1]
     },getLanguage());
-    document.querySelector('#walkway-model-viewer').dataset.model=model.name;
-    }catch{if(version===walkwayModelVersion)document.querySelector('#walkway-model-viewer').innerHTML=`<img class="orbit-fallback" src="${model.folder}/poster.jpg" alt="Industrial walkway · ${model.name}">`;}finally{if(version===walkwayModelVersion)walkwayLoading=false;}
+    document.querySelector('#blender-model-viewer').dataset.model=`${task.id}/${model.id}`;
+    }catch{if(version===blenderModelVersion)document.querySelector('#blender-model-viewer').innerHTML=`<img class="orbit-fallback" src="${folder}/poster.jpg" alt="${task.title[0]} · ${blenderName(model,0)}">`;}finally{if(version===blenderModelVersion)blenderLoading=false;}
   }
-  function renderWalkwaySelection(){
-    const model=walkwayModels[walkwayModelIndex];
-    document.querySelector('#walkway-model-label').textContent=model.name;
-    const position=document.querySelector('#walkway-model-position');position.textContent=`${walkwayModelIndex+1} / ${walkwayModels.length}`;position.setAttribute('aria-label',model.name);
-    document.querySelector('#walkway-model-scores').innerHTML=walkwayModels.map((item,index)=>`<div class="comparison-score${index===walkwayModelIndex?' is-current':''}"><div><span>${item.name}</span><strong>${item.score.toFixed(2)}<span>/100</span></strong></div><div class="score-track"><span style="--score:${item.score}%"></span></div></div>`).join('');
-    video.setAttribute('aria-label',tr(`Industrial walkway animation · ${model.name}`,`高架工业走道动画 · ${model.name}`));video.dataset.model=model.name;
+  function renderBlenderSelection(){
+    const task=blenderTasks[blenderTaskIndex],model=task.results[blenderModelIndex],lang=getLanguage()==='zh'?1:0;
+    document.querySelector('#blender-task-switch').innerHTML=`<span class="task-chips-label">${tr('Task','题目')}</span>`+blenderTasks.map((item,index)=>`<button type="button" data-blender-task="${index}" aria-pressed="${index===blenderTaskIndex}">${tr(...item.label)}</button>`).join('');
+    document.querySelector('#blender-task-switch').setAttribute('aria-label',tr('Blender task','Blender 任务'));
+    document.querySelector('#blender-task-title').textContent=tr(...task.title);
+    document.querySelector('#blender-task-brief').textContent=tr(...task.brief);
+    for(const key of ['type','deliverable'])document.querySelector(`#blender-task-${key}`).textContent=tr(...task[key]);
+    document.querySelector('#blender-model-label').textContent=blenderName(model,lang);
+    const position=document.querySelector('#blender-model-position');position.textContent=`${blenderModelIndex+1} / ${task.results.length}`;position.setAttribute('aria-label',blenderName(model,lang));
+    document.querySelector('#blender-model-scores').innerHTML=task.results.map((item,index)=>`<div class="comparison-score${index===blenderModelIndex?' is-current':''}"><div><span>${blenderName(item,lang)}</span><strong>${item.score.toFixed(2)}<span>/100</span></strong></div><div class="score-track"><span style="--score:${item.score}%"></span></div></div>`).join('');
+    const modelButton=document.querySelector('[data-blender-view="model"]');modelButton.disabled=!task.mesh;modelButton.title=task.mesh?'':tr('Volume-only scene: no mesh to orbit','纯体积场景，无可旋转网格');
+    video.setAttribute('aria-label',`${tr(...task.title)} · ${blenderName(model,lang)}`);video.dataset.model=`${task.id}/${model.id}`;
   }
-  function cycleWalkway(direction){
-    walkwayModelIndex=(walkwayModelIndex+direction+walkwayModels.length)%walkwayModels.length;
-    walkwayModelVersion++;walkwayViewer?.destroy();walkwayViewer=null;walkwayLoading=false;
-    const model=walkwayModels[walkwayModelIndex];
-    video.pause();video.poster=`${model.folder}/poster.jpg`;video.querySelector('source').src=`${model.folder}/preview.mp4`;video.load();
-    renderWalkwaySelection();
-    if(walkwayView==='model')mountWalkway();syncVideo();
+  function setBlenderView(view){
+    blenderView=view;
+    document.querySelectorAll('[data-blender-view]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.blenderView===view)));
+    document.querySelector('#blender-animation-view').hidden=view!=='animation';
+    document.querySelector('#blender-model-viewer').hidden=view!=='model';
+    if(view==='model')mountBlender();syncVideo();
+  }
+  function selectBlender(taskIndex,modelIndex){
+    blenderTaskIndex=taskIndex;blenderModelIndex=modelIndex;
+    blenderModelVersion++;blenderViewer?.destroy();blenderViewer=null;blenderLoading=false;
+    const task=blenderTasks[taskIndex],folder=blenderFolder(task,task.results[modelIndex]);
+    video.pause();video.poster=`${folder}/poster.jpg`;video.querySelector('source').src=`${folder}/preview.mp4`;video.load();
+    renderBlenderSelection();
+    setBlenderView(task.mesh?blenderView:'animation');
   }
   function selectTab(target,focus=false){
     if(!target)return;
@@ -133,7 +160,7 @@ export function initBenchmarks(getLanguage){
     });
     if(selected==='pcb')mountPCB();
     if(selected==='cad')mountCAD();
-    if(selected==='blender'&&walkwayView==='model')mountWalkway();
+    if(selected==='blender'&&blenderView==='model')mountBlender();
     syncVideo();if(focus)target.focus();
   }
   document.querySelectorAll('[data-benchmark]').forEach(tab=>{
@@ -145,16 +172,15 @@ export function initBenchmarks(getLanguage){
     });
   });
   document.querySelectorAll('[data-benchmark-link]').forEach(link=>link.addEventListener('click',()=>selectTab(document.querySelector(`[data-benchmark="${link.dataset.benchmarkLink}"]`))));
-  document.querySelectorAll('[data-walkway-view]').forEach(button=>button.addEventListener('click',()=>{
-    walkwayView=button.dataset.walkwayView;
-    document.querySelectorAll('[data-walkway-view]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
-    document.querySelector('#walkway-animation-view').hidden=walkwayView!=='animation';
-    document.querySelector('#walkway-model-viewer').hidden=walkwayView!=='model';
-    if(walkwayView==='model')mountWalkway();syncVideo();
-  }));
-  document.querySelector('#walkway-model-prev').addEventListener('click',()=>cycleWalkway(-1));
-  document.querySelector('#walkway-model-next').addEventListener('click',()=>cycleWalkway(1));
-  renderWalkwaySelection();
+  document.querySelectorAll('[data-blender-view]').forEach(button=>button.addEventListener('click',()=>setBlenderView(button.dataset.blenderView)));
+  document.querySelector('#blender-task-switch').addEventListener('click',event=>{
+    const button=event.target.closest('[data-blender-task]');if(!button||Number(button.dataset.blenderTask)===blenderTaskIndex)return;
+    selectBlender(Number(button.dataset.blenderTask),0);document.querySelector(`[data-blender-task="${blenderTaskIndex}"]`)?.focus();
+  });
+  const cycleBlender=direction=>{const count=blenderTasks[blenderTaskIndex].results.length;selectBlender(blenderTaskIndex,(blenderModelIndex+direction+count)%count);};
+  document.querySelector('#blender-model-prev').addEventListener('click',()=>cycleBlender(-1));
+  document.querySelector('#blender-model-next').addEventListener('click',()=>cycleBlender(1));
+  renderBlenderSelection();
   const pcbScoreList=document.querySelector('#pcb-score-list'),pcbPosition=document.querySelector('#pcb-score-position');
   function renderPCBScore(){
     const task=pcbTasks[pcbTaskIndex],pcbScores=task.scores,model=pcbScores[pcbScoreIndex];
@@ -188,7 +214,7 @@ export function initBenchmarks(getLanguage){
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;syncVideo();},{threshold:.1}).observe(document.querySelector('#benchmark-blender'));
   document.addEventListener('visibilitychange',syncVideo);
   document.addEventListener('languagechange',()=>{
-    cadViewer?.setLanguage(getLanguage());walkwayViewer?.setLanguage(getLanguage());pcbViewer?.setLanguage(getLanguage());renderPCBScore();renderWalkwaySelection();renderCADSelection();
+    cadViewer?.setLanguage(getLanguage());blenderViewer?.setLanguage(getLanguage());pcbViewer?.setLanguage(getLanguage());renderPCBScore();renderBlenderSelection();renderCADSelection();
   });
   syncVideo();
 }
