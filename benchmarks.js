@@ -67,7 +67,7 @@ export function initBenchmarks(getLanguage){
   }
   function renderCADSelection(){
     const task=cadTasks[cadTaskIndex],results=cadResults(task),model=results[cadModelIndex];
-    document.querySelector('#cad-task-switch').innerHTML=cadTasks.map((item,index)=>`<button type="button" data-cad-task="${index}" aria-pressed="${index===cadTaskIndex}">${tr(...item.label)}</button>`).join('');
+    document.querySelector('#cad-task-switch').innerHTML=`<span class="task-chips-label">${tr('Task','题目')}</span>`+cadTasks.map((item,index)=>`<button type="button" data-cad-task="${index}" aria-pressed="${index===cadTaskIndex}">${tr(...item.label)}</button>`).join('');
     document.querySelector('#cad-task-switch').setAttribute('aria-label',tr('CAD task','CAD 任务'));
     document.querySelector('#cad-task-title').textContent=tr(...task.title);
     document.querySelector('#cad-task-brief').textContent=tr(...task.brief);
@@ -162,7 +162,7 @@ export function initBenchmarks(getLanguage){
   const pcbScoreList=document.querySelector('#pcb-score-list'),pcbPosition=document.querySelector('#pcb-score-position');
   function renderPCBScore(){
     const task=pcbTasks[pcbTaskIndex],pcbScores=task.scores,model=pcbScores[pcbScoreIndex];
-    document.querySelector('#pcb-task-switch').innerHTML=pcbTasks.map((item,index)=>`<button type="button" data-pcb-task="${index}" aria-pressed="${index===pcbTaskIndex}">${tr(...item.label)}</button>`).join('');
+    document.querySelector('#pcb-task-switch').innerHTML=`<span class="task-chips-label">${tr('Task','题目')}</span>`+pcbTasks.map((item,index)=>`<button type="button" data-pcb-task="${index}" aria-pressed="${index===pcbTaskIndex}">${tr(...item.label)}</button>`).join('');
     document.querySelector('#pcb-task-switch').setAttribute('aria-label',tr('PCB task','PCB 任务'));
     document.querySelector('#pcb-task-brief').textContent=tr(...task.brief);
     pcbScoreList.innerHTML=pcbScores.map((item,index)=>`<div class="comparison-score${index===pcbScoreIndex?' is-current':''}"><div><span>${tr(item.name,item.zhName)}</span><strong>${item.score.toFixed(2)}<span>/100</span></strong></div><div class="score-track"><span style="--score:${item.score}%"></span></div></div>`).join('');

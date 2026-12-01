@@ -1,6 +1,6 @@
-import { submitInquiry } from './contact.js?v=20261201-pcb2';
+import { submitInquiry } from './contact.js?v=20261201-toggle';
 import { trainingExamples } from './training-data.js';
-import { initBenchmarks } from './benchmarks.js?v=20261201-pcb2';
+import { initBenchmarks } from './benchmarks.js?v=20261201-toggle';
 
 let language='en';
 try{language=localStorage.getItem('apextrail-language')==='zh'?'zh':'en';}catch{}
@@ -59,7 +59,7 @@ function renderSamples(rebuildMedia=true){
       mountTrainingModel(sample,media.querySelector('#training-model-view'));
     }
     else{
-      const switcher=sample.geometryUrl?`<div class="training-media-switch" role="group" aria-label="${tr('Training preview','训练数据预览')}"><button type="button" data-training-view="animation" aria-pressed="true">${tr('Animation','动画')}</button><button type="button" data-training-view="model" aria-pressed="false">${tr('3D model','3D 模型')}</button></div>`:'';
+      const switcher=sample.geometryUrl?`<div class="training-media-switch"><div class="media-toggle" role="group" aria-label="${tr('Training preview','训练数据预览')}"><button type="button" data-training-view="animation" aria-pressed="true">${tr('Animation','动画')}</button><button type="button" data-training-view="model" aria-pressed="false">${tr('3D model','3D 模型')}</button></div></div>`:'';
       const views=sample.geometryUrl?`<div class="training-media-view" id="training-animation-view"><video autoplay muted playsinline loop controls controlslist="nodownload" preload="metadata" poster="${sample.poster}" aria-label="${tr(...sample.name)}"><source src="${sample.media}" type="video/mp4"></video></div><div class="training-media-view" id="training-model-view" hidden></div>`:`<video autoplay muted playsinline loop controls controlslist="nodownload" preload="metadata" poster="${sample.poster}" aria-label="${tr(...sample.name)}"><source src="${sample.media}" type="video/mp4"></video>`;
       media.innerHTML=sample.geometryUrl?`${switcher}<div class="training-media-views">${views}</div>`:views;
       media.querySelector('video').muted=true;syncTrainingPlayback();

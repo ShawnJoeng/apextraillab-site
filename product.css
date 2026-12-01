@@ -257,15 +257,30 @@
 .showcase-visual>.showcase-view-switch{flex:none;margin-top:12px;padding-bottom:0;min-height:29px}
 #walkway-model-scores .comparison-score{opacity:.72;transition:opacity .25s}
 #walkway-model-scores .comparison-score.is-current{opacity:1}
-/* CAD pairs a task switch with the same model carousel as Blender. */
+/* CAD and PCB put a task switch above the preview and share the model carousel. */
 #cad-model-label{flex:1;min-width:0;color:#d1c4b6;font-size:12px;line-height:1.6}
 #cad-model-position{font:10px var(--mono);color:#8c9a82;white-space:nowrap}
-.showcase-visual>.cad-task-switch{flex-wrap:wrap;row-gap:2px;column-gap:20px}
 #cad-model-scores .comparison-score{opacity:.72;transition:opacity .25s}
 #cad-model-scores .comparison-score.is-current{opacity:1}
-@media(max-width:650px){.showcase-visual>.cad-task-switch{column-gap:14px}.showcase-visual>.cad-task-switch>button{font-size:12px}}
 @media(min-width:801px){.showcase-panels,.showcase-panel{height:500px;min-height:500px}}
 @media(max-width:650px){.model-carousel-controls{gap:10px}.model-carousel-controls button{width:32px;height:36px}.model-carousel-controls #pcb-model-label{min-width:0;font-size:12px}.showcase-visual>.showcase-view-switch{margin-top:10px}}
 @media(min-width:801px) and (max-width:1050px){html[lang=en] .showcase-panels,html[lang=en] .showcase-panel{height:540px;min-height:540px}}
 @media(max-width:800px){html[lang=en] .showcase-panels{height:1100px}}
 @media(max-width:360px){html[lang=zh-CN] .showcase-panels{height:1060px}}
+
+/* Task chips sit above benchmark previews so switching tasks is obvious. */
+.task-chips{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.task-chips-label{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8c9a82;margin-right:6px}
+.task-chips>button{padding:6px 14px;border:1px solid #8da57659;border-radius:999px;background:#0d140c80;color:#c9d4bf;font-size:13px;line-height:1.3;transition:border-color .2s,background .2s,color .2s}
+.task-chips>button:hover{border-color:#e89468;color:#f0c3a5}
+.task-chips>button[aria-pressed=true]{border-color:#e89468;background:#e89468;color:#17130f}
+@media(max-width:650px){.task-chips{gap:6px;margin-bottom:10px}.task-chips>button{padding:5px 11px;font-size:12px}}
+/* Animation / 3D model is a two-position switch with a sliding knob. */
+.media-toggle{position:relative;isolation:isolate;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border:1px solid #8da5764d;border-radius:999px;background:#0d140c99}
+.media-toggle::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:#e89468;transition:transform .25s ease}
+.media-toggle:has(>button:last-child[aria-pressed=true])::before{transform:translateX(100%)}
+.media-toggle>button{padding:6px 16px;border:0;border-radius:999px;background:transparent;color:#a9b69e;font-size:12px;white-space:nowrap;transition:color .25s}
+.media-toggle>button:hover{color:#f0c3a5}
+.media-toggle>button[aria-pressed=true],.media-toggle>button[aria-pressed=true]:hover{color:#17130f;background:transparent}
+.training-media-switch{border-bottom:0}
+@media(prefers-reduced-motion:reduce){.media-toggle::before{transition:none}}
