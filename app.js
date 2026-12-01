@@ -1,6 +1,6 @@
-import { submitInquiry } from './contact.js?v=20261201-toggle';
-import { trainingExamples } from './training-data.js';
-import { initBenchmarks } from './benchmarks.js?v=20261201-toggle';
+import { submitInquiry } from './contact.js?v=20261201-vl822-training';
+import { trainingExamples } from './training-data.js?v=20261201-vl822-training';
+import { initBenchmarks } from './benchmarks.js?v=20261201-vl822-training';
 
 let language='en';
 try{language=localStorage.getItem('apextrail-language')==='zh'?'zh':'en';}catch{}

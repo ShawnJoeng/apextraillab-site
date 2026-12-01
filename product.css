@@ -282,5 +282,5 @@
 .media-toggle>button{padding:6px 16px;border:0;border-radius:999px;background:transparent;color:#a9b69e;font-size:12px;white-space:nowrap;transition:color .25s}
 .media-toggle>button:hover{color:#f0c3a5}
 .media-toggle>button[aria-pressed=true],.media-toggle>button[aria-pressed=true]:hover{color:#17130f;background:transparent}
-.training-media-switch{border-bottom:0}
+.training-media-switch{border-bottom:0;flex-basis:auto;height:auto;margin-bottom:18px}
 @media(prefers-reduced-motion:reduce){.media-toggle::before{transition:none}}
