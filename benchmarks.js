@@ -1,6 +1,7 @@
 // Blender bench tasks with their V3.1.8 rewards (×100); each task designates one
 // delivery as its Reference. Results are listed best first. view is the
-// delivered camera's [yaw, pitch]; the volumetric nebula has no orbit mesh.
+// delivered camera's [yaw, pitch]. The nebula is pure volume shading, so its
+// preview is a cloud of glowing samples taken from the shader rather than a mesh.
 const blenderTasks=[
   {id:'gorilla',mesh:true,label:['Gorilla physics','大猩猩物理'],title:['Pink gorilla physics playground','粉色大猩猩物理游乐场'],type:['Physics simulation · rigging','物理仿真 · 骨骼绑定'],
     brief:['Build a rigged, stylised pink gorilla and a rigid-body playground of its copies: it knuckle-walks in, roars and pushes one copy into the others, which tumble and settle.','搭建带完整骨骼的风格化粉色大猩猩与多只复制体的刚体游乐场：主角指关节着地走入、咆哮，把一只复制体推向其他个体，翻滚碰撞后静止。'],
@@ -10,10 +11,10 @@ const blenderTasks=[
     brief:['Model chip bags, wafer bars, croissant wrappers, sandwich packs and a noodle tray, then push the stack so bags deform slightly while cartons stay rigid, keeping a reset collection.','建模薯片袋、威化、可颂包装、三明治盒与面碗五类包装，推动包装堆滑动翻倒：软袋轻微形变、纸盒保持刚性，并保留可重置的初始集合。'],
     deliverable:['.blend with packages, physics and reset, and .mp4','含包装、物理与重置集合的 .blend 和 .mp4'],
     results:[{id:'reference',score:83.19,view:[2.7844,.3728]},{id:'gpt',name:'GPT-6.2 Sol SC',score:71.34,view:[2.81062,.79334]},{id:'deepseek',name:'DeepSeek V4.1 Flash',score:64.34,view:[-2.79857,.27136]},{id:'glm',name:'GLM 5.3 Flash',score:54.77,view:[2.38119,.38036]}]},
-  {id:'nebula',mesh:false,label:['Volumetric nebula','体积星云'],title:['Volumetric nebula filament drift','体积星云丝状漂移'],type:['Procedural materials','程序化材质'],
+  {id:'nebula',mesh:true,label:['Volumetric nebula','体积星云'],title:['Volumetric nebula filament drift','体积星云丝状漂移'],type:['Procedural materials','程序化材质'],
     brief:['Shape a nebula entirely in volume shading, with blue and crimson cores, dust lanes and a star field, expose its tuning controls and animate slow filament drift from a fixed view.','完全以体积着色构建星云：蓝色与绯红核心、暗尘带与星场，暴露可调参数，并在固定视角下呈现缓慢的丝状漂移。'],
     deliverable:['.blend with volume controls and .mp4','含体积参数控制的 .blend 和 .mp4'],
-    results:[{id:'reference',score:85.02},{id:'deepseek',name:'DeepSeek V4.1 Flash',score:81.56},{id:'gpt',name:'GPT-6.2 Astra SC',score:77.80},{id:'hy4',name:'HY4',score:59.21}]}
+    results:[{id:'reference',score:85.02,view:[3.14159,.14]},{id:'deepseek',name:'DeepSeek V4.1 Flash',score:81.56,view:[3.14159,.14]},{id:'gpt',name:'GPT-6.2 Astra SC',score:77.80,view:[3.14159,1.05]},{id:'hy4',name:'HY4',score:59.21,view:[3.14159,1.05]}]}
 ];
 // PCBWorld routing rewards (hidden v5 total_M, 12-01 fixed scorer), rounded to
 // two decimals. The human reference is the default; model runs follow best first.
@@ -63,7 +64,7 @@ export function initBenchmarks(getLanguage){
     if(!force&&(cadViewer||cadLoading))return;
     const version=++cadModelVersion,task=cadTasks[cadTaskIndex],model=cadResults(task)[cadModelIndex],folder=`assets/cad-bench/${task.id}/${model.id}`;cadLoading=true;
     cadViewer?.destroy();cadViewer=null;
-    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-mobius');
+    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-nebula3');
     if(version!==cadModelVersion)return;
     cadViewer=mountOrbitViewer(document.querySelector('#cad-reference-viewer'),{
       geometryUrl:`${folder}/mesh.json`,poster:`${folder}/poster.png`,
@@ -99,7 +100,7 @@ export function initBenchmarks(getLanguage){
     if(!force&&(pcbViewer||pcbLoading))return;
     const version=++pcbModelVersion,task=pcbTasks[pcbTaskIndex],model=task.scores[pcbScoreIndex];pcbLoading=true;
     pcbViewer?.destroy();pcbViewer=null;
-    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-mobius');
+    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-nebula3');
     if(version!==pcbModelVersion)return;
     pcbViewer=mountOrbitViewer(document.querySelector('#pcb-reference-viewer'),{
       geometryUrl:model.geometryUrl,poster:model.poster,
@@ -114,7 +115,7 @@ export function initBenchmarks(getLanguage){
     const task=blenderTasks[blenderTaskIndex];
     if(!task.mesh||blenderViewer||blenderLoading)return;blenderLoading=true;
     const version=++blenderModelVersion,model=task.results[blenderModelIndex],folder=blenderFolder(task,model);
-    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-mobius');
+    try{const {mountOrbitViewer}=await import('./orbit-viewer.js?v=20261201-nebula3');
     if(version!==blenderModelVersion)return;
     blenderViewer=mountOrbitViewer(document.querySelector('#blender-model-viewer'),{
       geometryUrl:`${folder}/mesh.json`,poster:`${folder}/poster.jpg`,

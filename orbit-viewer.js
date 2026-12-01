@@ -1,4 +1,4 @@
-import { createCADRenderer } from './cad-renderer.js';
+import { createCADRenderer } from './cad-renderer.js?v=20261201-nebula3';
 
 const geometryCache=new Map();
 function loadGeometry(url){
@@ -66,7 +66,8 @@ export function mountOrbitViewer(container,options,language='en') {
   const ready=loadGeometry(options.geometryUrl).then(result=>{
     if(disposed)return;data=result;
     if(!renderer){hint.textContent=tr('Model preview','模型预览');canvas.hidden=true;poster.hidden=false;reveal();container.dataset.modelReady='fallback';return;}
-    if(!Array.isArray(data.vertices)||!Array.isArray(data.faces)||!data.vertices.length||!data.faces.length)throw new Error('Geometry empty');
+    const hasMesh=Array.isArray(data.vertices)&&Array.isArray(data.faces)&&data.vertices.length&&data.faces.length,hasPoints=Array.isArray(data.points)&&data.points.length;
+    if(!hasMesh&&!hasPoints)throw new Error('Geometry empty');
     render();reveal();container.dataset.modelReady='true';
   }).catch(error=>{if(disposed||error.name==='AbortError')return;canvas.hidden=true;poster.hidden=false;hint.textContent=tr('Model preview','模型预览');reveal();container.dataset.modelReady='fallback';});
   return {ready,pause(){},setLanguage(value){lang=value;labels();},destroy(){
